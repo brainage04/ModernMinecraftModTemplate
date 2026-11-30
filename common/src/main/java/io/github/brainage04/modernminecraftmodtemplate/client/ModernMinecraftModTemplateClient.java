@@ -1,5 +1,6 @@
 package io.github.brainage04.modernminecraftmodtemplate.client;
 
+import io.github.brainage04.modernminecraftmodtemplate.ModernMinecraftModTemplate;
 import io.github.brainage04.modernminecraftmodtemplate.client.command.core.ClientModCommands;
 import io.github.brainage04.modernminecraftmodtemplate.client.platform.ModernMinecraftModTemplateClientPlatform;
 

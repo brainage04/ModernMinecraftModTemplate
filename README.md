@@ -12,7 +12,7 @@ Each loader's entrypoint implements it by wiring the loader's own events, so the
 GameTest bodies shared by both loaders live in `common/src/gametest/java`.
 
 Code that uses Minecraft's client classes (`net.minecraft.client.*`) lives in `client` packages: `client` in `common` (the client entrypoint, its commands and the client platform contract), `mixin/client` in `common` (listed under `"client"` in `modernminecraftmodtemplate.client.mixins.json`) and `neoforge/client` in `neoforge` (the NeoForge client entrypoint, because `neoforge/src/main` is not split by side).
-A dedicated server has no client classes, so a class outside those packages that imports one fails there when it loads.
+A dedicated server has no client classes, so shared and server initialization must not reference them. A `client` package marks code for the check and does not itself keep a server from loading it.
 MinecraftModConventions 3.6.0 and later enforce this with `checkSideImports`.
 
 The easiest way to use this is:

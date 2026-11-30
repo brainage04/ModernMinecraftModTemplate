@@ -7,9 +7,13 @@ The project is split into three Gradle modules:
   - `fabric` holds the Fabric entrypoints (`src/main`, plus `src/client` for client-only code), `fabric.mod.json`, the Fabric GameTests and the unit tests.
   - `neoforge` holds the NeoForge `@Mod` entrypoints, `META-INF/neoforge.mods.toml`, `META-INF/accesstransformer.cfg` (mirror every access widener entry there) and the NeoForge GameTest registration.
 
-Common code reaches loader services through the small contract in `common/src/main/java/io/github/brainage04/modernminecraftmodtemplate/platform`: `ModernMinecraftModTemplatePlatform` for both sides and `ModernMinecraftModTemplateClientPlatform` for the client.
+Common code reaches loader services through the small contract in `common/src/main/java/io/github/brainage04/modernminecraftmodtemplate/platform`: `ModernMinecraftModTemplatePlatform` for both sides, and `ModernMinecraftModTemplateClientPlatform` for the client (in `common/src/main/java/io/github/brainage04/modernminecraftmodtemplate/client/platform`).
 Each loader's entrypoint implements it by wiring the loader's own events, so the loader modules stay thin adapters.
 GameTest bodies shared by both loaders live in `common/src/gametest/java`.
+
+Code that uses Minecraft's client classes (`net.minecraft.client.*`) lives in `client` packages: `client` in `common` (the client entrypoint, its commands and the client platform contract), `mixin/client` in `common` (listed under `"client"` in `modernminecraftmodtemplate.client.mixins.json`) and `neoforge/client` in `neoforge` (the NeoForge client entrypoint, because `neoforge/src/main` is not split by side).
+A dedicated server has no client classes, so a class outside those packages that imports one fails there when it loads.
+MinecraftModConventions 3.6.0 and later enforce this with `checkSideImports`.
 
 The easiest way to use this is:
 

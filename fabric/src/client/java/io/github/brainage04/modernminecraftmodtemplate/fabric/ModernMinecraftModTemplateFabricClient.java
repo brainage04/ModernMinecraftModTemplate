@@ -1,7 +1,7 @@
 package io.github.brainage04.modernminecraftmodtemplate.fabric;
 
-import io.github.brainage04.modernminecraftmodtemplate.ModernMinecraftModTemplateClient;
-import io.github.brainage04.modernminecraftmodtemplate.platform.ModernMinecraftModTemplateClientPlatform;
+import io.github.brainage04.modernminecraftmodtemplate.client.ModernMinecraftModTemplateClient;
+import io.github.brainage04.modernminecraftmodtemplate.client.platform.ModernMinecraftModTemplateClientPlatform;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 

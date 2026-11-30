@@ -2,6 +2,7 @@ package io.github.brainage04.modernminecraftmodtemplate;
 
 import io.github.brainage04.minecraftmodconventions.ClientGameTestRecorder;
 import io.github.brainage04.minecraftmodconventions.ClientGameTestServers;
+import io.github.brainage04.modernminecraftmodtemplate.client.ModernMinecraftModTemplateClient;
 
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;

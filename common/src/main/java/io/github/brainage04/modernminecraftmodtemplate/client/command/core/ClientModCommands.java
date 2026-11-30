@@ -1,7 +1,7 @@
-package io.github.brainage04.modernminecraftmodtemplate.command.core;
+package io.github.brainage04.modernminecraftmodtemplate.client.command.core;
 
 import com.mojang.brigadier.CommandDispatcher;
-import io.github.brainage04.modernminecraftmodtemplate.command.ExampleClientCommand;
+import io.github.brainage04.modernminecraftmodtemplate.client.command.ExampleClientCommand;
 import net.minecraft.commands.SharedSuggestionProvider;
 
 public final class ClientModCommands {

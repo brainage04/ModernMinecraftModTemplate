@@ -1,7 +1,7 @@
-package io.github.brainage04.modernminecraftmodtemplate;
+package io.github.brainage04.modernminecraftmodtemplate.client;
 
-import io.github.brainage04.modernminecraftmodtemplate.command.core.ClientModCommands;
-import io.github.brainage04.modernminecraftmodtemplate.platform.ModernMinecraftModTemplateClientPlatform;
+import io.github.brainage04.modernminecraftmodtemplate.client.command.core.ClientModCommands;
+import io.github.brainage04.modernminecraftmodtemplate.client.platform.ModernMinecraftModTemplateClientPlatform;
 
 public final class ModernMinecraftModTemplateClient {
     private static volatile boolean initialized;

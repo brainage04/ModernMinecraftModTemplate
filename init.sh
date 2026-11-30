@@ -292,14 +292,9 @@ fi
 		'
 
       rm -f \
-        "$common_java/${mod_name}Client.java" \
-        "$common_java/platform/${mod_name}ClientPlatform.java" \
-        "$common_java/command/ExampleClientCommand.java" \
-        "$common_java/command/core/ClientModCommands.java" \
         "$common_resources/${mod_id}.client.mixins.json" \
-        "$neoforge_java/neoforge/${mod_name}NeoForgeClient.java" \
         "$fabric_gametest_java/${mod_name}ClientGameTest.java"
-      rm -rf "$common_java/mixin/client" "$common_resources/assets/$mod_id/lang" "$base/fabric/src/client"
+      rm -rf "$common_java/client" "$common_java/mixin/client" "$neoforge_java/neoforge/client" "$common_resources/assets/$mod_id/lang" "$base/fabric/src/client"
       perl -0pi -e 's/\n\[\[mixins\]\]\nconfig="[^"]*\.client\.mixins\.json"\n//' "$neoforge_mods_toml"
 
       # Mod Menu (with its repository) only serves a client entrypoint.
@@ -314,7 +309,8 @@ multiLoaderModConventions {
 EOF
 
       perl -0pi -e 's/ \(`src\/main`, plus `src\/client` for client-only code\)/ (`src\/main`)/' "$base/README.md"
-      perl -0pi -e "s/: \`${mod_name}Platform\` for both sides and \`${mod_name}ClientPlatform\` for the client\\./: \`${mod_name}Platform\`./" "$base/README.md"
+      perl -0pi -e "s/: \`${mod_name}Platform\` for both sides, and \`${mod_name}ClientPlatform\` for the client \\(in \`[^\`]*\`\\)\\./: \`${mod_name}Platform\`./" "$base/README.md"
+      perl -0pi -e 's/\nCode that uses Minecraft.s client classes.*?`checkSideImports`\.\n//s' "$base/README.md"
       perl -0pi -e 's/ It generates a config screen, opened from Mod Menu on Fabric[^\n]*//' "$base/README.md"
       perl -0pi -e 's/a server command example \(`ExampleCommand`\) and a client command example \(`ExampleClientCommand`\) in `common`/a server command example (`ExampleCommand`) in `common`/' "$base/README.md"
       perl -0pi -e 's/the Fabric production server and client GameTests/the Fabric production server GameTests/' "$base/README.md"
@@ -344,26 +340,29 @@ EOF
         "$common_resources/${mod_id}.mixins.json" \
         "$fabric_gametest_java/${mod_name}GameTest.java" \
         "$neoforge_java/neoforge/${mod_name}NeoForge.java" \
-        "$neoforge_java/neoforge/${mod_name}NeoForgeClient.java" \
+        "$neoforge_java/neoforge/client/${mod_name}NeoForgeClient.java" \
         "$fabric_java/fabric/${mod_name}Fabric.java" \
-        "$common_java/${mod_name}Client.java" \
-        "$common_java/platform/${mod_name}ClientPlatform.java"
+        "$common_java/client/${mod_name}Client.java" \
+        "$common_java/client/platform/${mod_name}ClientPlatform.java"
       rm -rf "$base/common/src/gametest" "$base/neoforge/src/gametest" "$fabric_test_java/command"
       # Without a server side, Fabric has a single (client) source set, so the Mod Menu integration moves into it.
       mv "$base/fabric/src/client/java/$package_dir/fabric/ModMenuIntegration.java" "$fabric_java/fabric/ModMenuIntegration.java"
 
       # The client pieces take over the plain names.
-      mv "$common_java/command/ExampleClientCommand.java" "$common_java/command/ExampleCommand.java"
+      mv "$common_java/client/command/ExampleClientCommand.java" "$common_java/command/ExampleCommand.java"
       sed -i \
+        -e "s/^package ${package_name_replacement}\\.client\\.command;/package ${package_name_replacement}.command;/" \
         -e 's/ExampleClientCommand/ExampleCommand/g' \
         -e 's/"exampleclient"/"example"/g' \
         -e 's/example client command/example command/g' \
         "$common_java/command/ExampleCommand.java"
-      mv "$common_java/command/core/ClientModCommands.java" "$common_java/command/core/ModCommands.java"
+      mv "$common_java/client/command/core/ClientModCommands.java" "$common_java/command/core/ModCommands.java"
       sed -i \
+        -e "s/${package_name_replacement}\\.client\\.command/${package_name_replacement}.command/g" \
         -e 's/ClientModCommands/ModCommands/g' \
         -e 's/ExampleClientCommand/ExampleCommand/g' \
         "$common_java/command/core/ModCommands.java"
+      rmdir "$common_java/client/command/core" "$common_java/client/command" "$common_java/client/platform" "$common_java/client"
       mv "$common_java/mixin/client/ExampleClientMixin.java" "$common_java/mixin/ExampleMixin.java"
       rmdir "$common_java/mixin/client"
       sed -i \
@@ -376,6 +375,7 @@ EOF
         "$common_resources/${mod_id}.client.mixins.json"
       mv "$fabric_gametest_java/${mod_name}ClientGameTest.java" "$fabric_gametest_java/${mod_name}GameTest.java"
       sed -i \
+        -e "/^import ${package_name_replacement}\\.client\\.${mod_name_replacement}Client;/d" \
         -e "s/${mod_name_replacement}ClientGameTest/${mod_name_replacement}GameTest/g" \
         -e "s/${mod_name_replacement}Client\\.isInitialized()/${mod_name_replacement}.isInitialized()/g" \
         "$fabric_gametest_java/${mod_name}GameTest.java"
@@ -524,7 +524,8 @@ EOF
 
       perl -0pi -e 's/ \(`src\/main`, plus `src\/client` for client-only code\)/ (`src\/main`)/' "$base/README.md"
       perl -0pi -e 's/ \(mirror every access widener entry there\) and the NeoForge GameTest registration\./ (mirror every access widener entry there)./' "$base/README.md"
-      perl -0pi -e "s/: \`${mod_name}Platform\` for both sides and \`${mod_name}ClientPlatform\` for the client\\./: \`${mod_name}Platform\`./" "$base/README.md"
+      perl -0pi -e "s/: \`${mod_name}Platform\` for both sides, and \`${mod_name}ClientPlatform\` for the client \\(in \`[^\`]*\`\\)\\./: \`${mod_name}Platform\`./" "$base/README.md"
+      perl -0pi -e 's/\nCode that uses Minecraft.s client classes.*?`checkSideImports`\.\n//s' "$base/README.md"
       sed -i '/GameTest bodies shared by both loaders live in/d' "$base/README.md"
       sed -i '/runServer` launch a dedicated server on each loader/d' "$base/README.md"
       perl -0pi -e 's/a server command example \(`ExampleCommand`\) and a client command example \(`ExampleClientCommand`\) in `common`/a client command example (`ExampleCommand`) in `common`/' "$base/README.md"

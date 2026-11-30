@@ -1,4 +1,4 @@
-package io.github.brainage04.modernminecraftmodtemplate.platform;
+package io.github.brainage04.modernminecraftmodtemplate.client.platform;
 
 import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.commands.SharedSuggestionProvider;

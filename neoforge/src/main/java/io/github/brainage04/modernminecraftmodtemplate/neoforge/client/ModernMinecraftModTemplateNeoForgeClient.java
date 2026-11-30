@@ -1,9 +1,9 @@
-package io.github.brainage04.modernminecraftmodtemplate.neoforge;
+package io.github.brainage04.modernminecraftmodtemplate.neoforge.client;
 
 import io.github.brainage04.modernminecraftmodtemplate.ModernMinecraftModTemplate;
-import io.github.brainage04.modernminecraftmodtemplate.ModernMinecraftModTemplateClient;
+import io.github.brainage04.modernminecraftmodtemplate.client.ModernMinecraftModTemplateClient;
+import io.github.brainage04.modernminecraftmodtemplate.client.platform.ModernMinecraftModTemplateClientPlatform;
 import io.github.brainage04.modernminecraftmodtemplate.config.ModConfig;
-import io.github.brainage04.modernminecraftmodtemplate.platform.ModernMinecraftModTemplateClientPlatform;
 import me.shedaniel.autoconfig.AutoConfigClient;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.ModContainer;

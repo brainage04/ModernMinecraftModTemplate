@@ -147,7 +147,6 @@ smoke_side() {
       compact_json_in_place "$fabric_gametest_mod_json"
     fi
 
-    # The generated project is built below, so init.sh formats it as it does for a new repo.
     init_format=true
     if [ "${TEMPLATE_SMOKE_SKIP_BUILD:-false}" = "true" ]; then
       init_format=false

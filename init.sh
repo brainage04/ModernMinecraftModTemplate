@@ -62,6 +62,7 @@ sed_escape_path_replacement() {
 side="both"
 positionals=()
 preserve_workflows="${INIT_PRESERVE_WORKFLOWS:-false}"
+format_sources="${INIT_FORMAT:-true}"
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
@@ -547,6 +548,12 @@ EOF
   rmdir "$base"/.github/scripts 2>/dev/null || true
   if [ "$preserve_workflows" != "true" ]; then
     rm "$base"/.github/workflows/init.yml
+  fi
+  if [ "$format_sources" = "true" ]; then
+    # Renaming the classes changes line lengths, and the strict quality policy fails the build on sources that
+    # google-java-format would wrap differently.
+    (cd "$base" && ./gradlew --no-daemon --console=plain spotlessApply) ||
+      echo "Warning: './gradlew spotlessApply' failed; run it before the first build." >&2
   fi
   rm "$(readlink -f "$0")"
 )

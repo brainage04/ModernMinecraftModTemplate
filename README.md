@@ -13,7 +13,7 @@ GameTest bodies shared by both loaders live in `common/src/gametest/java`.
 
 Code that uses Minecraft's client classes (`net.minecraft.client.*`) lives in `client` packages: `client` in `common` (the client entrypoint, its commands and the client platform contract), `mixin/client` in `common` (listed under `"client"` in `modernminecraftmodtemplate.client.mixins.json`) and `neoforge/client` in `neoforge` (the NeoForge client entrypoint, because `neoforge/src/main` is not split by side).
 A dedicated server has no client classes, so shared and server initialization must not reference them. A `client` package marks code for the check and does not itself keep a server from loading it.
-MinecraftModConventions 3.6.0 and later enforce this with `checkSideImports`.
+MinecraftModConventions enforces this: `./gradlew check` and `./gradlew build` run `checkSideImports`.
 
 The easiest way to use this is:
 
@@ -53,6 +53,7 @@ For local development after initialisation:
   - `./gradlew :fabric:runClient` and `./gradlew :neoforge:runClient` launch a development client on each loader. Tasks that run one loader live in that loader's project (`:fabric:` or `:neoforge:`) under the same name; the root only has tasks spanning both loaders, such as `runAllGameTests`.
   - The example config (`ModConfig` in `common`) uses Cloth Config's AutoConfig: it is saved to `config/<mod_id>.json` and the example commands read their message from it. It generates a config screen, opened from Mod Menu on Fabric (Mod Menu is included as a development dependency) and from the mod list on NeoForge.
   - The template includes a server command example (`ExampleCommand`) and a client command example (`ExampleClientCommand`) in `common`, registered on each loader through the platform contract.
+  - `./gradlew build` also fails on unformatted code (Spotless with google-java-format), on Checkstyle findings and on deprecation, unchecked and rawtypes warnings, the conventions' strict quality policy. `./gradlew spotlessApply` formats the sources.
 
 # Testing
 

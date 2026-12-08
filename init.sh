@@ -212,16 +212,6 @@ fi
       mv "$path" "$(dirname "$path")/$renamed"
     done
 
-  # Workflow files live outside the modules, so they need the same placeholder rewrite as
-  # the sources: release.yml carried the template's CurseForge/Modrinth slug and NeoForge
-  # artifact pattern into every generated repository until this ran here as well.
-  # The capitalised template name is deliberately left alone: build.yml uses it in
-  # repository checks that must stay false in a generated repository.
-  find "$base/.github/workflows" -type f -name '*.yml' -exec sed -i \
-    -e "s/io\.github\.brainage04\.modernminecraftmodtemplate/$package_name_placeholder/g" \
-    -e "s/modernminecraftmodtemplate/$mod_id_replacement/g" \
-    -e "s/$package_name_placeholder/$package_name_replacement/g" {} +
-
   # jq variables in this filter are populated by --arg, not expanded by the shell.
   # shellcheck disable=SC2016
   rewrite_json "$fabric_mod_json" '
@@ -538,12 +528,6 @@ EOF
   # Drop directories left empty by the removals above.
   find "${module_sources[@]}" -depth -type d -empty -exec rmdir {} +
 
-  if [ "$preserve_workflows" != "true" ]; then
-    perl -0pi -e 's/\n      # BEGIN TEMPLATE SCRIPT CHECKS\n.*?\n      # END TEMPLATE SCRIPT CHECKS\n//s' "$base"/.github/workflows/build.yml
-    perl -0pi -e 's/\n      # BEGIN TEMPLATE SMOKE TESTS\n.*?\n      # END TEMPLATE SMOKE TESTS\n//s' "$base"/.github/workflows/build.yml
-    perl -0pi -e 's/\n    with:\n(?=\n)//g' "$base"/.github/workflows/build.yml
-    perl -0pi -e 's/\n{3,}/\n\n/g' "$base"/.github/workflows/build.yml
-  fi
   rm -f "$base"/.github/scripts/smoke_template_generation.sh
   rmdir "$base"/.github/scripts 2>/dev/null || true
   if [ "$preserve_workflows" != "true" ]; then

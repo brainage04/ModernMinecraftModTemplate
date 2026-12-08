@@ -9,5 +9,5 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Minecraft.class)
 public class ExampleClientMixin {
     @Inject(at = @At("HEAD"), method = "run")
-    private void init(CallbackInfo info) {}
+    private void run$head(CallbackInfo info) {}
 }

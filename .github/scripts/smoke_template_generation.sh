@@ -215,6 +215,8 @@ smoke_side() {
       assert_json_compact "$fabric_mod_json" '.entrypoints' "{\"main\":[\"${package_name}.fabric.${main_class}Fabric\"]}"
       assert_json_compact "$fabric_mod_json" '.mixins' "[\"${mod_id}.mixins.json\"]"
       assert_json_compact "$fabric_gametest_mod_json" '.entrypoints' "{\"fabric-gametest\":[\"${package_name}.${main_class}GameTest\"]}"
+      assert_no_match 'Mod Menu|config screen' README.md
+      assert_no_match 'minimal Fabric client GameTest|from it\.$' docs/DEVELOPMENT.md
     elif [ "$side" = "both" ]; then
       assert_path_exists "${common_java}/client/${main_class}Client.java"
       assert_path_exists "${common_java}/client/platform/I${main_class}ClientPlatform.java"
@@ -270,6 +272,7 @@ smoke_side() {
       assert_json_compact "$fabric_mod_json" '.entrypoints' "{\"client\":[\"${package_name}.fabric.${main_class}Fabric\"],\"modmenu\":[\"${package_name}.fabric.ModMenuIntegration\"]}"
       assert_json_compact "$fabric_mod_json" '.mixins' "[\"${mod_id}.client.mixins.json\"]"
       assert_json_compact "$fabric_gametest_mod_json" '.entrypoints' "{\"fabric-client-gametest\":[\"${package_name}.${main_class}GameTest\"]}"
+      assert_no_match 'NeoForge GameTest registration|minimal server GameTest' docs/DEVELOPMENT.md
     fi
 
     grep -qx "maven_group=${package_name}" gradle.properties

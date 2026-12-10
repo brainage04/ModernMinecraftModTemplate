@@ -302,10 +302,10 @@ EOF
       perl -0pi -e 's/ \(`src\/main`, plus `src\/client` for client-only code\)/ (`src\/main`)/' "$base/docs/DEVELOPMENT.md"
       perl -0pi -e "s/: \`I${mod_name}Platform\` for both sides, and \`I${mod_name}ClientPlatform\` for the client \\(in \`[^\`]*\`\\)\\./: \`I${mod_name}Platform\`./" "$base/docs/DEVELOPMENT.md"
       perl -0pi -e 's/\nCode that uses Minecraft.s client classes.*?`checkSideImports`\.\n//s' "$base/docs/DEVELOPMENT.md"
-      perl -0pi -e 's/ It generates a config screen, opened from Mod Menu on Fabric[^\n]*//' "$base/docs/DEVELOPMENT.md"
+      perl -0pi -e 's/\. It generates a config screen, opened from Mod Menu on Fabric[^\n]*//' "$base/docs/DEVELOPMENT.md"
       perl -0pi -e 's/a server command example \(`ExampleCommand`\) and a client command example \(`ExampleClientCommand`\) in `common`/a server command example (`ExampleCommand`) in `common`/' "$base/docs/DEVELOPMENT.md"
-      perl -0pi -e 's/the Fabric production server and client GameTests/the Fabric production server GameTests/' "$base/docs/DEVELOPMENT.md"
-      perl -0pi -e 's/For client-side GameTests, run:\n.*?(?=\z)//s' "$base/docs/DEVELOPMENT.md"
+      sed -i -e '/^The template also includes a minimal Fabric client GameTest/d' -e '/^When you initialise with `--side=client`/d' "$base/docs/DEVELOPMENT.md"
+      sed -i -e 's/example commands, a Cloth Config config screen, mixins/example commands, mixins/' -e '/^- \[Mod Menu\]/d' "$base/README.md"
       ;;
     client)
       rewrite_json "$fabric_mod_json" '
@@ -514,14 +514,13 @@ multiLoaderModConventions {
 EOF
 
       perl -0pi -e 's/ \(`src\/main`, plus `src\/client` for client-only code\)/ (`src\/main`)/' "$base/docs/DEVELOPMENT.md"
-      perl -0pi -e 's/ \(mirror every access widener entry there\) and the NeoForge GameTest registration\./ (mirror every access widener entry there)./' "$base/docs/DEVELOPMENT.md"
+      perl -0pi -e 's/ \(mirror every access widener entry there\) and the NeoForge GameTest registration/ (mirror every access widener entry there)/' "$base/docs/DEVELOPMENT.md"
       perl -0pi -e "s/: \`I${mod_name}Platform\` for both sides, and \`I${mod_name}ClientPlatform\` for the client \\(in \`[^\`]*\`\\)\\./: \`I${mod_name}Platform\`./" "$base/docs/DEVELOPMENT.md"
       perl -0pi -e 's/\nCode that uses Minecraft.s client classes.*?`checkSideImports`\.\n//s' "$base/docs/DEVELOPMENT.md"
       sed -i '/GameTest bodies shared by both loaders live in/d' "$base/docs/DEVELOPMENT.md"
-      sed -i '/runServer` launch a dedicated server on each loader/d' "$base/docs/DEVELOPMENT.md"
       perl -0pi -e 's/a server command example \(`ExampleCommand`\) and a client command example \(`ExampleClientCommand`\) in `common`/a client command example (`ExampleCommand`) in `common`/' "$base/docs/DEVELOPMENT.md"
       sed -i '/Plain unit tests for your own code, such as command registration/d' "$base/docs/DEVELOPMENT.md"
-      perl -0pi -e 's/For integration-style server tests, run:\n.*?(?=For client-side GameTests, run:\n)/`.\/gradlew runAllGameTests` runs the Fabric production client GameTests.\n\n/s' "$base/docs/DEVELOPMENT.md"
+      sed -i -e '/^The template includes a minimal server GameTest/d' -e '/^When you initialise with `--side=client`/d' "$base/docs/DEVELOPMENT.md"
       ;;
   esac
 
@@ -536,8 +535,8 @@ EOF
   if [ "$format_sources" = "true" ]; then
     # Renaming the classes changes line lengths, and the strict quality policy fails the build on sources that
     # google-java-format would wrap differently.
-    (cd "$base" && ./gradlew --no-daemon --console=plain spotlessApply) ||
-      echo "Warning: './gradlew spotlessApply' failed; run it before the first build." >&2
+    (cd "$base" && ./gradlew --no-daemon --console=plain fixStyle) ||
+      echo "Warning: './gradlew fixStyle' failed; run it before the first build." >&2
   fi
   rm "$(readlink -f "$0")"
 )

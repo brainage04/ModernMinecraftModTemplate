@@ -112,6 +112,7 @@ ALSOFT_DRIVERS=null LIBGL_ALWAYS_SOFTWARE=1 \
 
 # Publishing
 
+Release and Modrinth publishing are documented in [MinecraftModConventions](https://github.com/brainage04/MinecraftModConventions/blob/v3.8.2/docs/RELEASE.md).
 
 # Credits
 

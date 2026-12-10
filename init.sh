@@ -269,7 +269,7 @@ fi
     -e "s#io/github/brainage04/modernminecraftmodtemplate#$package_dir_placeholder#g" \
     -e "s/modernminecraftmodtemplate/$mod_id_replacement/g" \
     -e "s/ModernMinecraftModTemplate/$mod_name_replacement/g" \
-    -e "s#$package_dir_placeholder#$package_dir_replacement#g" "$base/README.md"
+    -e "s#$package_dir_placeholder#$package_dir_replacement#g" "$base/README.md" "$base/docs/DEVELOPMENT.md"
 
   case "$side" in
     both) ;;
@@ -299,13 +299,13 @@ multiLoaderModConventions {
 }
 EOF
 
-      perl -0pi -e 's/ \(`src\/main`, plus `src\/client` for client-only code\)/ (`src\/main`)/' "$base/README.md"
-      perl -0pi -e "s/: \`${mod_name}Platform\` for both sides, and \`${mod_name}ClientPlatform\` for the client \\(in \`[^\`]*\`\\)\\./: \`${mod_name}Platform\`./" "$base/README.md"
-      perl -0pi -e 's/\nCode that uses Minecraft.s client classes.*?`checkSideImports`\.\n//s' "$base/README.md"
-      perl -0pi -e 's/ It generates a config screen, opened from Mod Menu on Fabric[^\n]*//' "$base/README.md"
-      perl -0pi -e 's/a server command example \(`ExampleCommand`\) and a client command example \(`ExampleClientCommand`\) in `common`/a server command example (`ExampleCommand`) in `common`/' "$base/README.md"
-      perl -0pi -e 's/the Fabric production server and client GameTests/the Fabric production server GameTests/' "$base/README.md"
-      perl -0pi -e 's/For client-side GameTests, run:\n.*?(?=# Publishing\n)//s' "$base/README.md"
+      perl -0pi -e 's/ \(`src\/main`, plus `src\/client` for client-only code\)/ (`src\/main`)/' "$base/docs/DEVELOPMENT.md"
+      perl -0pi -e "s/: \`I${mod_name}Platform\` for both sides, and \`I${mod_name}ClientPlatform\` for the client \\(in \`[^\`]*\`\\)\\./: \`I${mod_name}Platform\`./" "$base/docs/DEVELOPMENT.md"
+      perl -0pi -e 's/\nCode that uses Minecraft.s client classes.*?`checkSideImports`\.\n//s' "$base/docs/DEVELOPMENT.md"
+      perl -0pi -e 's/ It generates a config screen, opened from Mod Menu on Fabric[^\n]*//' "$base/docs/DEVELOPMENT.md"
+      perl -0pi -e 's/a server command example \(`ExampleCommand`\) and a client command example \(`ExampleClientCommand`\) in `common`/a server command example (`ExampleCommand`) in `common`/' "$base/docs/DEVELOPMENT.md"
+      perl -0pi -e 's/the Fabric production server and client GameTests/the Fabric production server GameTests/' "$base/docs/DEVELOPMENT.md"
+      perl -0pi -e 's/For client-side GameTests, run:\n.*?(?=\z)//s' "$base/docs/DEVELOPMENT.md"
       ;;
     client)
       rewrite_json "$fabric_mod_json" '
@@ -334,7 +334,7 @@ EOF
         "$neoforge_java/neoforge/client/${mod_name}NeoForgeClient.java" \
         "$fabric_java/fabric/${mod_name}Fabric.java" \
         "$common_java/client/${mod_name}Client.java" \
-        "$common_java/client/platform/${mod_name}ClientPlatform.java"
+        "$common_java/client/platform/I${mod_name}ClientPlatform.java"
       rm -rf "$base/common/src/gametest" "$base/neoforge/src/gametest" "$fabric_test_java/command"
       # Without a server side, Fabric has a single (client) source set, so the Mod Menu integration moves into it.
       mv "$base/fabric/src/client/java/$package_dir/fabric/ModMenuIntegration.java" "$fabric_java/fabric/ModMenuIntegration.java"
@@ -375,7 +375,7 @@ EOF
         -e 's/fabricLoaderBootsInServerModeForTests/fabricLoaderBootsInClientModeForTests/' \
         "$fabric_test_java/${mod_name}MetadataTest.java"
 
-      cat >"$common_java/platform/${mod_name}Platform.java" <<EOF
+      cat >"$common_java/platform/I${mod_name}Platform.java" <<EOF
 package $package_name.platform;
 
 import com.mojang.brigadier.CommandDispatcher;
@@ -387,19 +387,19 @@ import net.minecraft.commands.SharedSuggestionProvider;
  * <p>Keep this contract small: add a method only when common code needs something that only the
  * loader can provide (an event, a registry hook, a path), and implement it in both loader modules.
  */
-public interface ${mod_name}Platform {
+public interface I${mod_name}Platform {
     /** The loader's display name, for logs. */
     String loaderName();
 
     /** Registers client-side commands, which run without a server round trip. */
-    void registerClientCommands(ClientCommandRegistration registration);
+    void registerClientCommands(IClientCommandRegistration registration);
 
     /**
      * Registers client commands on a loader's dispatcher. Each loader uses its own command source
      * type, so common command trees are generic over it.
      */
     @FunctionalInterface
-    interface ClientCommandRegistration {
+    interface IClientCommandRegistration {
         <S extends SharedSuggestionProvider> void register(CommandDispatcher<S> dispatcher);
     }
 }
@@ -409,7 +409,7 @@ package $package_name;
 
 import $package_name.command.core.ModCommands;
 import $package_name.config.ModConfig;
-import $package_name.platform.${mod_name}Platform;
+import $package_name.platform.I${mod_name}Platform;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -423,7 +423,7 @@ public final class ${mod_name} {
     private ${mod_name}() {}
 
     /** Called by each loader's client entrypoint. */
-    public static void initialize(${mod_name}Platform platform) {
+    public static void initialize(final I${mod_name}Platform platform) {
         LOGGER.info("{} initialising on {}...", MOD_NAME, platform.loaderName());
 
         ModConfig.init();
@@ -448,11 +448,11 @@ EOF
 package $package_name.fabric;
 
 import $package_name.${mod_name};
-import $package_name.platform.${mod_name}Platform;
+import $package_name.platform.I${mod_name}Platform;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 
-public final class ${mod_name}Fabric implements ClientModInitializer, ${mod_name}Platform {
+public final class ${mod_name}Fabric implements ClientModInitializer, I${mod_name}Platform {
     @Override
     public void onInitializeClient() {
         ${mod_name}.initialize(this);
@@ -464,7 +464,7 @@ public final class ${mod_name}Fabric implements ClientModInitializer, ${mod_name
     }
 
     @Override
-    public void registerClientCommands(ClientCommandRegistration registration) {
+    public void registerClientCommands(final IClientCommandRegistration registration) {
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> registration.register(dispatcher));
     }
 }
@@ -475,7 +475,7 @@ package $package_name.neoforge;
 
 import $package_name.${mod_name};
 import $package_name.config.ModConfig;
-import $package_name.platform.${mod_name}Platform;
+import $package_name.platform.I${mod_name}Platform;
 import me.shedaniel.autoconfig.AutoConfigClient;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.ModContainer;
@@ -485,8 +485,8 @@ import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
 
 @Mod(value = ${mod_name}.MOD_ID, dist = Dist.CLIENT)
-public final class ${mod_name}NeoForge implements ${mod_name}Platform {
-    public ${mod_name}NeoForge(ModContainer container) {
+public final class ${mod_name}NeoForge implements I${mod_name}Platform {
+    public ${mod_name}NeoForge(final ModContainer container) {
         ${mod_name}.initialize(this);
         container.registerExtensionPoint(
                 IConfigScreenFactory.class,
@@ -499,7 +499,7 @@ public final class ${mod_name}NeoForge implements ${mod_name}Platform {
     }
 
     @Override
-    public void registerClientCommands(ClientCommandRegistration registration) {
+    public void registerClientCommands(final IClientCommandRegistration registration) {
         NeoForge.EVENT_BUS.addListener((RegisterClientCommandsEvent event) -> registration.register(event.getDispatcher()));
     }
 }
@@ -513,15 +513,15 @@ multiLoaderModConventions {
 }
 EOF
 
-      perl -0pi -e 's/ \(`src\/main`, plus `src\/client` for client-only code\)/ (`src\/main`)/' "$base/README.md"
-      perl -0pi -e 's/ \(mirror every access widener entry there\) and the NeoForge GameTest registration\./ (mirror every access widener entry there)./' "$base/README.md"
-      perl -0pi -e "s/: \`${mod_name}Platform\` for both sides, and \`${mod_name}ClientPlatform\` for the client \\(in \`[^\`]*\`\\)\\./: \`${mod_name}Platform\`./" "$base/README.md"
-      perl -0pi -e 's/\nCode that uses Minecraft.s client classes.*?`checkSideImports`\.\n//s' "$base/README.md"
-      sed -i '/GameTest bodies shared by both loaders live in/d' "$base/README.md"
-      sed -i '/runServer` launch a dedicated server on each loader/d' "$base/README.md"
-      perl -0pi -e 's/a server command example \(`ExampleCommand`\) and a client command example \(`ExampleClientCommand`\) in `common`/a client command example (`ExampleCommand`) in `common`/' "$base/README.md"
-      sed -i '/Plain unit tests for your own code, such as command registration/d' "$base/README.md"
-      perl -0pi -e 's/For integration-style server tests, run:\n.*?(?=For client-side GameTests, run:\n)/`.\/gradlew runAllGameTests` runs the Fabric production client GameTests.\n\n/s' "$base/README.md"
+      perl -0pi -e 's/ \(`src\/main`, plus `src\/client` for client-only code\)/ (`src\/main`)/' "$base/docs/DEVELOPMENT.md"
+      perl -0pi -e 's/ \(mirror every access widener entry there\) and the NeoForge GameTest registration\./ (mirror every access widener entry there)./' "$base/docs/DEVELOPMENT.md"
+      perl -0pi -e "s/: \`I${mod_name}Platform\` for both sides, and \`I${mod_name}ClientPlatform\` for the client \\(in \`[^\`]*\`\\)\\./: \`I${mod_name}Platform\`./" "$base/docs/DEVELOPMENT.md"
+      perl -0pi -e 's/\nCode that uses Minecraft.s client classes.*?`checkSideImports`\.\n//s' "$base/docs/DEVELOPMENT.md"
+      sed -i '/GameTest bodies shared by both loaders live in/d' "$base/docs/DEVELOPMENT.md"
+      sed -i '/runServer` launch a dedicated server on each loader/d' "$base/docs/DEVELOPMENT.md"
+      perl -0pi -e 's/a server command example \(`ExampleCommand`\) and a client command example \(`ExampleClientCommand`\) in `common`/a client command example (`ExampleCommand`) in `common`/' "$base/docs/DEVELOPMENT.md"
+      sed -i '/Plain unit tests for your own code, such as command registration/d' "$base/docs/DEVELOPMENT.md"
+      perl -0pi -e 's/For integration-style server tests, run:\n.*?(?=For client-side GameTests, run:\n)/`.\/gradlew runAllGameTests` runs the Fabric production client GameTests.\n\n/s' "$base/docs/DEVELOPMENT.md"
       ;;
   esac
 

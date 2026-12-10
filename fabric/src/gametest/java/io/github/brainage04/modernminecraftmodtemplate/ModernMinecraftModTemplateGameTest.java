@@ -5,7 +5,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 
 public class ModernMinecraftModTemplateGameTest {
     @GameTest
-    public void exampleCommandIsRegistered(GameTestHelper context) {
+    public void exampleCommandIsRegistered(final GameTestHelper context) {
         ModernMinecraftModTemplateGameTests.exampleCommandIsRegistered(context);
     }
 }

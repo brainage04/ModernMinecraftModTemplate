@@ -6,7 +6,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 public final class ModernMinecraftModTemplateGameTests {
     private ModernMinecraftModTemplateGameTests() {}
 
-    public static void exampleCommandIsRegistered(GameTestHelper context) {
+    public static void exampleCommandIsRegistered(final GameTestHelper context) {
         context.assertTrue(
                 context.getLevel()
                                 .getServer()

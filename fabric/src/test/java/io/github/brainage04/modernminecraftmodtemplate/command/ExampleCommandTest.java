@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 class ExampleCommandTest {
     @Test
     void initializeRegistersTheExampleLiteral() {
-        CommandDispatcher<CommandSourceStack> dispatcher = new CommandDispatcher<>();
+        final CommandDispatcher<CommandSourceStack> dispatcher = new CommandDispatcher<>();
 
         ExampleCommand.initialize(dispatcher);
 

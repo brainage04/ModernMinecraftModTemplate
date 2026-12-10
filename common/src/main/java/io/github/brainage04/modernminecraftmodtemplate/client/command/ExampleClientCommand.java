@@ -11,7 +11,7 @@ public class ExampleClientCommand {
     public static final String COMMAND_NAME = "exampleclient";
 
     public static int execute() {
-        Minecraft minecraft = Minecraft.getInstance();
+        final Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player != null) {
             minecraft.player.sendSystemMessage(Component.literal(ModConfig.get().exampleMessage));
         }
@@ -20,7 +20,7 @@ public class ExampleClientCommand {
     }
 
     public static <S extends SharedSuggestionProvider> void initialize(
-            CommandDispatcher<S> dispatcher) {
+            final CommandDispatcher<S> dispatcher) {
         dispatcher.register(
                 LiteralArgumentBuilder.<S>literal(COMMAND_NAME).executes(context -> execute()));
     }

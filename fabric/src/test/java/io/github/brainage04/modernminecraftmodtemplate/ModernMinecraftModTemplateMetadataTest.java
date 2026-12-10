@@ -18,14 +18,14 @@ class ModernMinecraftModTemplateMetadataTest {
 
     @Test
     void fabricLoaderCanResolveTheTemplateModMetadata() {
-        ModContainer mod =
+        final ModContainer mod =
                 FabricLoader.getInstance()
                         .getModContainer(ModernMinecraftModTemplate.MOD_ID)
                         .orElseThrow(
                                 () ->
                                         new AssertionError(
                                                 "Expected the template mod to be loaded for tests."));
-        ModMetadata metadata = mod.getMetadata();
+        final ModMetadata metadata = mod.getMetadata();
 
         assertAll(
                 () -> assertEquals(ModernMinecraftModTemplate.MOD_ID, metadata.getId()),

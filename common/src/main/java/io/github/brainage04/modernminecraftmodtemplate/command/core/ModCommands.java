@@ -7,7 +7,7 @@ import net.minecraft.commands.CommandSourceStack;
 public final class ModCommands {
     private ModCommands() {}
 
-    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
         ExampleCommand.initialize(dispatcher);
     }
 }

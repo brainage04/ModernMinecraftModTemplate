@@ -3,11 +3,11 @@ package io.github.brainage04.modernminecraftmodtemplate.client.platform;
 import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.commands.SharedSuggestionProvider;
 
-public interface ModernMinecraftModTemplateClientPlatform {
-    void registerClientCommands(ClientCommandRegistration registration);
+public interface IModernMinecraftModTemplateClientPlatform {
+    void registerClientCommands(IClientCommandRegistration registration);
 
     @FunctionalInterface
-    interface ClientCommandRegistration {
+    interface IClientCommandRegistration {
         <S extends SharedSuggestionProvider> void register(CommandDispatcher<S> dispatcher);
     }
 }

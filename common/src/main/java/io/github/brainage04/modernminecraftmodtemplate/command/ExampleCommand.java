@@ -9,13 +9,13 @@ import net.minecraft.network.chat.Component;
 public class ExampleCommand {
     public static final String COMMAND_NAME = "example";
 
-    public static int execute(CommandSourceStack source) {
+    public static int execute(final CommandSourceStack source) {
         source.sendSuccess(() -> Component.literal(ModConfig.get().exampleMessage), false);
 
         return 1;
     }
 
-    public static void initialize(CommandDispatcher<CommandSourceStack> dispatcher) {
+    public static void initialize(final CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
                 LiteralArgumentBuilder.<CommandSourceStack>literal(COMMAND_NAME)
                         .executes(context -> execute(context.getSource())));

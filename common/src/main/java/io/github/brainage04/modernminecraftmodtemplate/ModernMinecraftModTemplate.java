@@ -2,7 +2,7 @@ package io.github.brainage04.modernminecraftmodtemplate;
 
 import io.github.brainage04.modernminecraftmodtemplate.command.core.ModCommands;
 import io.github.brainage04.modernminecraftmodtemplate.config.ModConfig;
-import io.github.brainage04.modernminecraftmodtemplate.platform.ModernMinecraftModTemplatePlatform;
+import io.github.brainage04.modernminecraftmodtemplate.platform.IModernMinecraftModTemplatePlatform;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -13,7 +13,7 @@ public final class ModernMinecraftModTemplate {
 
     private ModernMinecraftModTemplate() {}
 
-    public static void initialize(ModernMinecraftModTemplatePlatform platform) {
+    public static void initialize(final IModernMinecraftModTemplatePlatform platform) {
         LOGGER.info("{} initialising on {}...", MOD_NAME, platform.loaderName());
 
         ModConfig.init();

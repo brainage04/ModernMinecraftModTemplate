@@ -8,7 +8,7 @@ public final class ClientModCommands {
     private ClientModCommands() {}
 
     public static <S extends SharedSuggestionProvider> void register(
-            CommandDispatcher<S> dispatcher) {
+            final CommandDispatcher<S> dispatcher) {
         ExampleClientCommand.initialize(dispatcher);
     }
 }

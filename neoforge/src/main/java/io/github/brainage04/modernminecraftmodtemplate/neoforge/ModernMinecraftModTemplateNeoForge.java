@@ -2,7 +2,7 @@ package io.github.brainage04.modernminecraftmodtemplate.neoforge;
 
 import com.mojang.brigadier.CommandDispatcher;
 import io.github.brainage04.modernminecraftmodtemplate.ModernMinecraftModTemplate;
-import io.github.brainage04.modernminecraftmodtemplate.platform.ModernMinecraftModTemplatePlatform;
+import io.github.brainage04.modernminecraftmodtemplate.platform.IModernMinecraftModTemplatePlatform;
 import java.util.function.Consumer;
 import net.minecraft.commands.CommandSourceStack;
 import net.neoforged.fml.common.Mod;
@@ -11,7 +11,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 @Mod(ModernMinecraftModTemplate.MOD_ID)
 public final class ModernMinecraftModTemplateNeoForge
-        implements ModernMinecraftModTemplatePlatform {
+        implements IModernMinecraftModTemplatePlatform {
     public ModernMinecraftModTemplateNeoForge() {
         ModernMinecraftModTemplate.initialize(this);
     }
@@ -22,7 +22,8 @@ public final class ModernMinecraftModTemplateNeoForge
     }
 
     @Override
-    public void registerCommands(Consumer<CommandDispatcher<CommandSourceStack>> registration) {
+    public void registerCommands(
+            final Consumer<CommandDispatcher<CommandSourceStack>> registration) {
         NeoForge.EVENT_BUS.addListener(
                 (RegisterCommandsEvent event) -> registration.accept(event.getDispatcher()));
     }

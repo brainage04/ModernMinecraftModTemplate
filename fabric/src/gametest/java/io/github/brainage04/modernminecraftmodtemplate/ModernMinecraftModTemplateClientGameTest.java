@@ -10,8 +10,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 @SuppressWarnings("UnstableApiUsage")
 public class ModernMinecraftModTemplateClientGameTest implements FabricClientGameTest {
     @Override
-    public void runTest(ClientGameTestContext context) {
-        Properties serverProperties = ClientGameTestServers.flatServerProperties();
+    public void runTest(final ClientGameTestContext context) {
+        final Properties serverProperties = ClientGameTestServers.flatServerProperties();
 
         ClientGameTestServers.withDedicatedServer(
                 context,

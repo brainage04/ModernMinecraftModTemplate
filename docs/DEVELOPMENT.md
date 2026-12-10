@@ -17,12 +17,12 @@ MinecraftModConventions enforces this: `./gradlew check` and `./gradlew build` r
 
 The easiest way to use this is:
 
-1. Click `Use this template` and create your new repository.
-2. Open the new repository's `Actions` tab.
+1. Click `Use this template` and create your new repo.
+2. Open the new repo's `Actions` tab.
 3. Run the `Initialize Template Repo` workflow.
 4. Choose `both`, `server`, or `client` for the mod side.
 
-On a Linux system you can also clone this repository and initialise it locally with the `init.sh` script:
+On a Linux system you can also clone this repo and initialise it locally with the `init.sh` script:
 Local initialization requires `jq`. Metadata changes are applied as validated JSON transformations rather than text substitutions.
 The script ends with `./gradlew spotlessApply`, because the renamed classes change where google-java-format wraps lines and `./gradlew build` fails on unformatted code, so a JDK of the `java_version` must be on the path. If that run fails the script warns and you run it yourself before the first build. `INIT_FORMAT=false ./init.sh ...` skips it.
 
@@ -30,12 +30,12 @@ The script ends with `./gradlew spotlessApply`, because the renamed classes chan
 ./init.sh [--side=both|server|client] <mod_name>
 ```
 
-Where `<mod_name>` is your GitHub repository name/mod name.
+Where `<mod_name>` is your GitHub repo name/mod name.
 The optional `--side` flag defaults to `both`.
 The script records the choice as `mod_side=both|client|server`, and the convention plugin derives the Fabric source sets and GameTest tasks from that property.
 Use `--side=server` to generate a server-only repo: it removes the client entrypoints, client commands, client mixins, Mod Menu and the client GameTest.
 Use `--side=client` to generate a client-only repo: it removes the server entrypoints, server command, server mixin and the server GameTests on both loaders.
-When the GitHub Actions workflow initializes a template repository, it uses the repository name as `<mod_name>`.
+When the GitHub Actions workflow initializes a template repo, it uses the repo name as `<mod_name>`.
 Generated packages always use `io.github.brainage04.<mod_id>`, where `<mod_id>` is sanitized from `<mod_name>` so it is safe for Fabric/NeoForge mod IDs and Java package names.
 
 The workflow and script are designed to be run once. After successful initialization, they safely delete:
@@ -43,9 +43,9 @@ The workflow and script are designed to be run once. After successful initializa
   - The `init` script after successful execution
 
 GitHub Actions initialization preserves files under `.github/workflows`.
-The workflow uses GitHub's generated `GITHUB_TOKEN`, which can push normal repository content but cannot update workflow files.
-This means repositories initialized through Actions keep the one-shot `init` workflow file, but `init.sh` is deleted and the workflow should not be run again.
-If you run `init.sh` locally and push with your own Git credentials, the script also removes the one-shot `init` workflow. The shared client-GameTest workflow remains in every generated repository and skips execution when `mod_side=server`.
+The workflow uses GitHub's generated `GITHUB_TOKEN`, which can push normal repo content but cannot update workflow files.
+This means repos initialized through Actions keep the one-shot `init` workflow file, but `init.sh` is deleted and the workflow should not be run again.
+If you run `init.sh` locally and push with your own Git credentials, the script also removes the one-shot `init` workflow. The shared client-GameTest workflow remains in every generated repo and skips execution when `mod_side=server`.
 
 For local development after initialisation:
   - Use the Java version configured by `java_version` in `gradle.properties` (`25` by default) or newer for Gradle and Minecraft

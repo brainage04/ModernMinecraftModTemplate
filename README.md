@@ -112,8 +112,6 @@ ALSOFT_DRIVERS=null LIBGL_ALWAYS_SOFTWARE=1 \
 
 # Publishing
 
-Release automation is documented in [docs/RELEASE.md](docs/RELEASE.md).
-Optional Modrinth publishing is documented in [docs/MODRINTH.md](docs/MODRINTH.md).
 
 # Credits
 

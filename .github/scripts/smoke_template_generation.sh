@@ -23,6 +23,7 @@ copy_template() {
     --exclude=bin \
     --exclude=build \
     --exclude=run \
+    --exclude=logs \
     --exclude=.fabric \
     -C "$template_root" \
     -cf - . |

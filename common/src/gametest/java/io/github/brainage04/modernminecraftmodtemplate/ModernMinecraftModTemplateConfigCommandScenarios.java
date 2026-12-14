@@ -43,6 +43,10 @@ public final class ModernMinecraftModTemplateConfigCommandScenarios {
                         .withPermission(PermissionSet.NO_PERMISSIONS)
                         .withSuppressedOutput();
         final Path originalDirectory = ModernMinecraftModTemplateConfigManager.directory();
+        final String originalMessage =
+                ModernMinecraftModTemplateConfigManager.config().exampleMessage();
+        final boolean originalLog =
+                ModernMinecraftModTemplateConfigManager.config().logConfigOnStartup();
         final Path directory = createTempDirectory();
         final Path file = directory.resolve(ModernMinecraftModTemplateConfigManager.FILE_NAME);
         try {
@@ -96,6 +100,13 @@ public final class ModernMinecraftModTemplateConfigCommandScenarios {
                                                     .exampleMessage()),
                     "a message that starts with status must be settable");
             context.assertTrue(
+                    run(dispatcher, operator, CONFIG + MESSAGE + " set    ") == FAILURE
+                            && "status update"
+                                    .equals(
+                                            ModernMinecraftModTemplateConfigManager.config()
+                                                    .exampleMessage()),
+                    "a blank message must be refused and keep the current one");
+            context.assertTrue(
                     run(dispatcher, operator, CONFIG + MESSAGE + " set status") == SUCCESS
                             && "status"
                                     .equals(
@@ -124,6 +135,15 @@ public final class ModernMinecraftModTemplateConfigCommandScenarios {
                             && ModernMinecraftModTemplateConfigManager.config().logConfigOnStartup()
                             && "{broken".equals(read(file)),
                     "a failed save must keep the change for the session and the file untouched");
+            context.assertTrue(
+                    run(dispatcher, operator, CONFIG + MESSAGE + " set Unsaved") == FAILURE
+                            && "Unsaved"
+                                    .equals(
+                                            ModernMinecraftModTemplateConfigManager.config()
+                                                    .exampleMessage())
+                            && "{broken".equals(read(file)),
+                    "a failed message save must keep the change for the session and the file"
+                            + " untouched");
 
             context.assertTrue(
                     suggestions(dispatcher, operator, CONFIG)
@@ -146,6 +166,8 @@ public final class ModernMinecraftModTemplateConfigCommandScenarios {
         } finally {
             deleteRecursively(directory);
             ModernMinecraftModTemplateConfigManager.initialize(originalDirectory);
+            ModernMinecraftModTemplateConfigManager.setExampleMessage(originalMessage);
+            ModernMinecraftModTemplateConfigManager.setLogConfigOnStartup(originalLog);
         }
         context.succeed();
     }

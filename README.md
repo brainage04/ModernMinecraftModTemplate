@@ -36,6 +36,8 @@ Listed in [BrainageLib's](https://github.com/brainage04/BrainageLib#commands) `/
 
 `config/modernminecraftmodtemplate.json` applies to every world.
 
+A file with keys the mod does not define, or one left by an older version of the mod, fails to load and stays untouched. Rename it as a backup, start the game so the mod writes a new file, then enter your settings with `/modernminecraftmodtemplate config`.
+
 - **example_message**: text that `/example` sends, `This is an example command.` by default
 - **log_config_on_startup**: logs the message on startup, enabled by default
 

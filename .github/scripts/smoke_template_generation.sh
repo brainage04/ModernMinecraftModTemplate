@@ -210,6 +210,7 @@ smoke_side() {
       assert_path_exists "neoforge/src/gametest/java/${package_dir}/neoforge/${main_class}NeoForgeGameTest.java"
       assert_path_exists "neoforge/src/gametest/resources/data/${mod_id}/test_instance/example_command_is_registered.json"
       assert_path_exists "fabric/src/test/java/${package_dir}/command/ExampleCommandTest.java"
+      assert_path_missing "fabric/src/test/java/${package_dir}/client"
       assert_match 'reusable-client-gametests\.yml@' .github/workflows/build.yml
       assert_match 'fabricClientGameTests = false' build.gradle
       assert_no_match 'neoForgeGameTests' build.gradle
@@ -240,6 +241,7 @@ smoke_side() {
       assert_path_exists "fabric/src/gametest/java/${package_dir}/${main_class}ClientGameTest.java"
       assert_path_exists "neoforge/src/gametest/java/${package_dir}/neoforge/${main_class}NeoForgeGameTest.java"
       assert_path_exists "fabric/src/test/java/${package_dir}/command/ExampleCommandTest.java"
+      assert_path_exists "fabric/src/test/java/${package_dir}/client/command/ExampleClientCommandTest.java"
       assert_match 'reusable-client-gametests\.yml@' .github/workflows/build.yml
       assert_no_match 'multiLoaderModConventions' build.gradle
       assert_no_match 'modmenu|terraformersmc' fabric/build.gradle gradle.properties
@@ -264,7 +266,9 @@ smoke_side() {
       assert_path_missing "neoforge/src/main/java/${package_dir}/neoforge/client"
       assert_path_exists "fabric/src/gametest/java/${package_dir}/${main_class}GameTest.java"
       assert_path_missing "fabric/src/gametest/java/${package_dir}/${main_class}ClientGameTest.java"
-      assert_path_missing "fabric/src/test/java/${package_dir}/command/ExampleCommandTest.java"
+      assert_path_exists "fabric/src/test/java/${package_dir}/command/ExampleCommandTest.java"
+      assert_match 'ExampleCommand\.reload' "fabric/src/test/java/${package_dir}/command/ExampleCommandTest.java"
+      assert_path_missing "fabric/src/test/java/${package_dir}/client"
       assert_path_exists "${common_resources}/assets/${mod_id}/lang/en_us.json"
       assert_match 'reusable-client-gametests\.yml@' .github/workflows/build.yml
       assert_match 'neoForgeGameTests = false' build.gradle

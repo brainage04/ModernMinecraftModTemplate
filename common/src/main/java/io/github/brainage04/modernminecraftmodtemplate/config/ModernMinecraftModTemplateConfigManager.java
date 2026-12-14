@@ -43,7 +43,6 @@ public final class ModernMinecraftModTemplateConfigManager {
         current = file.value();
     }
 
-    /** The directory holding the file, as given to {@link #initialize(Path)}. */
     public static synchronized Path directory() {
         return directory;
     }

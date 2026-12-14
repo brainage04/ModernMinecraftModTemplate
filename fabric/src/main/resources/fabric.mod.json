@@ -20,9 +20,6 @@
 		],
 		"main": [
 			"io.github.brainage04.modernminecraftmodtemplate.fabric.ModernMinecraftModTemplateFabric"
-		],
-		"modmenu": [
-			"io.github.brainage04.modernminecraftmodtemplate.fabric.ModMenuIntegration"
 		]
 	},
 	"mixins": [
@@ -37,7 +34,7 @@
 		"minecraft": "~${minecraft_version}",
 		"java": ">=${java_version}",
 		"fabric-api": "*",
-		"cloth-config": ">=${cloth_config_version}"
+		"brainagelib": ">=${brainagelib_version} <3.0.0"
 	},
 	"accessWidener": "modernminecraftmodtemplate.accesswidener"
 }

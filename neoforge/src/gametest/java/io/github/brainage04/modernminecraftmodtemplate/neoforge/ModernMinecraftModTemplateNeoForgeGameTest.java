@@ -1,6 +1,7 @@
 package io.github.brainage04.modernminecraftmodtemplate.neoforge;
 
 import io.github.brainage04.modernminecraftmodtemplate.ModernMinecraftModTemplate;
+import io.github.brainage04.modernminecraftmodtemplate.ModernMinecraftModTemplateConfigCommandScenarios;
 import io.github.brainage04.modernminecraftmodtemplate.ModernMinecraftModTemplateGameTests;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -23,5 +24,13 @@ public final class ModernMinecraftModTemplateNeoForgeGameTest {
                 Identifier.fromNamespaceAndPath(
                         ModernMinecraftModTemplate.MOD_ID, "example_command_is_registered"),
                 () -> ModernMinecraftModTemplateGameTests::exampleCommandIsRegistered);
+        event.register(
+                BuiltInRegistries.TEST_FUNCTION.key(),
+                Identifier.fromNamespaceAndPath(
+                        ModernMinecraftModTemplate.MOD_ID,
+                        "config_commands_change_settings_and_reload"),
+                () ->
+                        ModernMinecraftModTemplateConfigCommandScenarios
+                                ::configCommandsChangeSettingsAndReload);
     }
 }

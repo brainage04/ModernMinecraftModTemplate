@@ -33,7 +33,7 @@ The script ends with `./gradlew fixStyle`, because the renamed classes change wh
 Where `<mod_name>` is your GitHub repo name/mod name.
 The optional `--side` flag defaults to `both`.
 The script records the choice as `mod_side=both|client|server`, and the convention plugin derives the Fabric source sets and GameTest tasks from that property.
-Use `--side=server` to generate a server-only repo: it removes the client entrypoints, client commands, client mixins, Mod Menu and the client GameTest.
+Use `--side=server` to generate a server-only repo: it removes the client entrypoints, client commands, client mixins and the client GameTest.
 Use `--side=client` to generate a client-only repo: it removes the server entrypoints, server command, server mixin and the server GameTests on both loaders.
 When the GitHub Actions workflow initializes a template repo, it uses the repo name as `<mod_name>`.
 Generated packages always use `io.github.brainage04.<mod_id>`, where `<mod_id>` is sanitized from `<mod_name>` so it is safe for Fabric/NeoForge mod IDs and Java package names.
@@ -49,8 +49,10 @@ If you run `init.sh` locally and push with your own Git credentials, the script 
 
 For local development after initialisation:
   - Use the Java version configured by `java_version` in `gradle.properties` (`25` by default) or newer for Gradle and Minecraft
-  - `./gradlew build` builds and tests both loaders and collects the Fabric JAR (`<archives_base_name>-<version>.jar`) and the NeoForge JAR (`<archives_base_name>-neoforge-<version>.jar`) in `build/libs`. Players install exactly one of them, matching their loader, plus [Cloth Config](https://modrinth.com/mod/cloth-config) (and Fabric API on Fabric)
-  - The example config (`ModConfig` in `common`) uses Cloth Config's AutoConfig: it is saved to `config/<mod_id>.json` and the example commands read their message from it. It generates a config screen, opened from Mod Menu on Fabric (Mod Menu is included as a development dependency) and from the mod list on NeoForge
+  - `./gradlew build` builds and tests both loaders and collects the Fabric JAR (`<archives_base_name>-<version>.jar`) and the NeoForge JAR (`<archives_base_name>-neoforge-<version>.jar`) in `build/libs`. Players install exactly one of them, matching their loader, plus [BrainageLib](https://github.com/brainage04/BrainageLib) (and Fabric API on Fabric)
+  - The example config (`ModernMinecraftModTemplateConfigManager` in `common`) keeps every setting in `config/<mod_id>.json` through BrainageLib's `ConfigFile`, and the example commands read their message from it
+  - `ModernMinecraftModTemplateCommand` adds the operator commands under `/<mod_id> config`, and `ModernMinecraftModTemplate` registers the mod with BrainageLib's `/servermods` help
+  - BrainageLib is a dependency on both loaders. `ci_prepare_siblings` in `gradle.properties` makes CI clone BrainageLib at the commit of its `v2.0.0` tag beside the checkout, as `../BrainageLib`, and publish it to its local repo. A local build needs the same: `git clone --branch v2.0.0 https://github.com/brainage04/BrainageLib.git ../BrainageLib`, then `../BrainageLib/gradlew -p ../BrainageLib publishAllPublicationsToLocalRepository`
   - The template includes a server command example (`ExampleCommand`) and a client command example (`ExampleClientCommand`) in `common`, registered on each loader through the platform contract
   - `./gradlew build` also fails on unformatted code (Spotless with google-java-format), on Checkstyle findings and on deprecation, unchecked and rawtypes warnings, the conventions' strict quality policy. `./gradlew fixStyle` fixes the sources
 
@@ -60,8 +62,8 @@ The template includes example tests under `fabric/src/test/java` that show two u
   - Fabric-aware tests that boot Fabric Loader and inspect loaded mod metadata
   - Plain unit tests for your own code, such as command registration
 
-The template includes a minimal server GameTest in `common/src/gametest/java` that checks the example command was registered on the server. Fabric runs it through the `@GameTest` method in `fabric/src/gametest`. NeoForge runs it through the test function registered in `neoforge/src/gametest` and its `test_instance` data.
-The production runs don't use the development classpath: other mods the packaged mod needs go in `productionRuntimeMods` (Cloth Config in `fabric/build.gradle` and `neoforge/build.gradle`).
+The template includes minimal server GameTests in `common/src/gametest/java` that check the example command was registered on the server and drive the `config` commands against a temporary config directory. Fabric runs it through the `@GameTest` method in `fabric/src/gametest`. NeoForge runs it through the test function registered in `neoforge/src/gametest` and its `test_instance` data.
+The production runs don't use the development classpath: other mods the packaged mod needs go in `productionRuntimeMods` (BrainageLib in `fabric/build.gradle` and `neoforge/build.gradle`).
 
 The template also includes a minimal Fabric client GameTest that boots the client, connects to an in-process dedicated server through MinecraftModConventions's defensive client-join helper, starts the recording handshake, and checks that the client initializer ran in an in-world context.
 When you initialise with `--side=client`, the generated repo keeps this client GameTest path and removes the dedicated-server GameTest path.

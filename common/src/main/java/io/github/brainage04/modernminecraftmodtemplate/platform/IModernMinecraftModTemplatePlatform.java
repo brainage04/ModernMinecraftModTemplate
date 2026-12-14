@@ -1,6 +1,7 @@
 package io.github.brainage04.modernminecraftmodtemplate.platform;
 
 import com.mojang.brigadier.CommandDispatcher;
+import java.nio.file.Path;
 import java.util.function.Consumer;
 import net.minecraft.commands.CommandSourceStack;
 
@@ -10,6 +11,8 @@ import net.minecraft.commands.CommandSourceStack;
  */
 public interface IModernMinecraftModTemplatePlatform {
     String loaderName();
+
+    Path configDirectory();
 
     void registerCommands(Consumer<CommandDispatcher<CommandSourceStack>> registration);
 }

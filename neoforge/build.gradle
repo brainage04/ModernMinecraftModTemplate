@@ -1,13 +1,11 @@
-repositories {
-	exclusiveContent {
-		forRepository { maven { url = "https://maven.shedaniel.me/" } }
-		filter { includeGroup "me.shedaniel.cloth" }
+workspaceDependencies {
+	siblingMaven('BrainageLib') {
+		coordinate.set("io.github.brainage04:brainagelib-neoforge:${rootProject.brainagelib_version}")
+		siblingDirectory.set(rootProject.layout.projectDirectory.dir('../BrainageLib'))
 	}
 }
 
 dependencies {
-	// Cloth Config
-	implementation "me.shedaniel.cloth:cloth-config-neoforge:${rootProject.cloth_config_version}"
-	// Mods the production GameTest server (:neoforge:runProductionServerGameTest) loads beside the release JAR
-	productionRuntimeMods "me.shedaniel.cloth:cloth-config-neoforge:${rootProject.cloth_config_version}"
+	implementation "io.github.brainage04:brainagelib-neoforge:${rootProject.brainagelib_version}"
+	productionRuntimeMods "io.github.brainage04:brainagelib-neoforge:${rootProject.brainagelib_version}"
 }

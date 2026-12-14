@@ -157,7 +157,9 @@ smoke_side() {
     assert_path_missing ".github/workflows/init.yml"
     assert_path_missing ".github/scripts/smoke_template_generation.sh"
     assert_path_missing "src"
-    assert_path_exists "${common_java}/config/ModConfig.java"
+    assert_path_exists "${common_java}/config/${main_class}ConfigManager.java"
+    assert_path_exists "${common_java}/config/${main_class}Config.java"
+    assert_path_exists "fabric/src/test/java/${package_dir}/config/${main_class}ConfigManagerTest.java"
     assert_path_exists "${common_java}/${main_class}.java"
     assert_path_exists "${common_java}/platform/I${main_class}Platform.java"
     assert_path_exists "fabric/src/test/java/${package_dir}/${main_class}MetadataTest.java"
@@ -210,7 +212,8 @@ smoke_side() {
       assert_match 'fabricClientGameTests = false' build.gradle
       assert_no_match 'neoForgeGameTests' build.gradle
       assert_no_match 'modmenu|terraformersmc|clientGameTestRecorder' fabric/build.gradle gradle.properties
-      assert_match 'me\.shedaniel\.cloth:cloth-config-fabric' fabric/build.gradle
+      assert_match 'io\.github\.brainage04:brainagelib:' fabric/build.gradle
+      assert_path_exists "${common_java}/command/${main_class}Command.java"
       assert_no_match 'client\.mixins\.json' "$neoforge_mods_toml"
       assert_json_compact "$fabric_mod_json" '.entrypoints' "{\"main\":[\"${package_name}.fabric.${main_class}Fabric\"]}"
       assert_json_compact "$fabric_mod_json" '.mixins' "[\"${mod_id}.mixins.json\"]"
@@ -237,11 +240,12 @@ smoke_side() {
       assert_path_exists "fabric/src/test/java/${package_dir}/command/ExampleCommandTest.java"
       assert_match 'reusable-client-gametests\.yml@' .github/workflows/build.yml
       assert_no_match 'multiLoaderModConventions' build.gradle
-      assert_match 'com\.terraformersmc:modmenu' fabric/build.gradle
-      assert_path_exists "fabric/src/client/java/${package_dir}/fabric/ModMenuIntegration.java"
-      assert_match 'IConfigScreenFactory' "neoforge/src/main/java/${package_dir}/neoforge/client/${main_class}NeoForgeClient.java"
+      assert_no_match 'modmenu|terraformersmc' fabric/build.gradle gradle.properties
+      assert_path_exists "${common_java}/command/${main_class}Command.java"
+      assert_path_exists "common/src/gametest/java/${package_dir}/${main_class}ConfigCommandScenarios.java"
+      assert_path_exists "neoforge/src/gametest/resources/data/${mod_id}/test_instance/config_commands_change_settings_and_reload.json"
       assert_match "config=\"${mod_id}\\.client\\.mixins\\.json\"" "$neoforge_mods_toml"
-      assert_json_compact "$fabric_mod_json" '.entrypoints | to_entries | sort_by(.key) | from_entries' "{\"client\":[\"${package_name}.fabric.${main_class}FabricClient\"],\"main\":[\"${package_name}.fabric.${main_class}Fabric\"],\"modmenu\":[\"${package_name}.fabric.ModMenuIntegration\"]}"
+      assert_json_compact "$fabric_mod_json" '.entrypoints | to_entries | sort_by(.key) | from_entries' "{\"client\":[\"${package_name}.fabric.${main_class}FabricClient\"],\"main\":[\"${package_name}.fabric.${main_class}Fabric\"]}"
       assert_json_compact "$fabric_mod_json" '.mixins' "[\"${mod_id}.mixins.json\",{\"config\":\"${mod_id}.client.mixins.json\",\"environment\":\"client\"}]"
       assert_json_compact "$fabric_gametest_mod_json" '.entrypoints | to_entries | sort_by(.key) | from_entries' "{\"fabric-client-gametest\":[\"${package_name}.${main_class}ClientGameTest\"],\"fabric-gametest\":[\"${package_name}.${main_class}GameTest\"]}"
     else
@@ -262,14 +266,13 @@ smoke_side() {
       assert_path_exists "${common_resources}/assets/${mod_id}/lang/en_us.json"
       assert_match 'reusable-client-gametests\.yml@' .github/workflows/build.yml
       assert_match 'neoForgeGameTests = false' build.gradle
-      assert_match 'com\.terraformersmc:modmenu' fabric/build.gradle
-      assert_path_exists "fabric/src/main/java/${package_dir}/fabric/ModMenuIntegration.java"
-      assert_match 'IConfigScreenFactory' "neoforge/src/main/java/${package_dir}/neoforge/${main_class}NeoForge.java"
+      assert_no_match 'modmenu|terraformersmc' fabric/build.gradle gradle.properties
+      assert_path_missing "${common_java}/command/${main_class}Command.java"
       assert_match 'dist = Dist\.CLIENT' "neoforge/src/main/java/${package_dir}/neoforge/${main_class}NeoForge.java"
       assert_no_match 'side="BOTH"' "$neoforge_mods_toml"
       assert_no_match "config=\"${mod_id}\\.mixins\\.json\"" "$neoforge_mods_toml"
       assert_no_match "ExampleClientCommand|ClientModCommands|ExampleClientMixin|${main_class}Client|registerCommands" common fabric neoforge build.gradle README.md docs/DEVELOPMENT.md
-      assert_json_compact "$fabric_mod_json" '.entrypoints' "{\"client\":[\"${package_name}.fabric.${main_class}Fabric\"],\"modmenu\":[\"${package_name}.fabric.ModMenuIntegration\"]}"
+      assert_json_compact "$fabric_mod_json" '.entrypoints' "{\"client\":[\"${package_name}.fabric.${main_class}Fabric\"]}"
       assert_json_compact "$fabric_mod_json" '.mixins' "[\"${mod_id}.client.mixins.json\"]"
       assert_json_compact "$fabric_gametest_mod_json" '.entrypoints' "{\"fabric-client-gametest\":[\"${package_name}.${main_class}GameTest\"]}"
       assert_no_match 'NeoForge GameTest registration|minimal server GameTest' docs/DEVELOPMENT.md
@@ -279,7 +282,9 @@ smoke_side() {
     grep -qx "mod_side=${side}" gradle.properties
     assert_no_match 'net\.fabricmc|net\.neoforged|dev\.architectury' common
     assert_no_match '(?i)fzzy|kotlin|devauth' README.md docs/DEVELOPMENT.md build.gradle gradle.properties common fabric neoforge .modrinth
-    assert_match 'cloth_config' "$neoforge_mods_toml"
+    assert_match '^modId="brainagelib"$' "$neoforge_mods_toml"
+    assert_match 'io\.github\.brainage04:brainagelib' common/build.gradle
+    assert_no_match '(?i)cloth|autoconfig|shedaniel|modmenu|\bModConfig\b' README.md docs/DEVELOPMENT.md build.gradle gradle.properties common fabric neoforge .modrinth
     assert_no_match 'ExampleConfig' README.md docs/DEVELOPMENT.md build.gradle gradle.properties LICENSE common fabric neoforge
     assert_no_match 'com\.example|io\.github\.brainage04\.modernminecraftmodtemplate([^_a-z0-9]|$)|io/github/brainage04/modernminecraftmodtemplate([^_a-z0-9]|$)|modernminecraftmodtemplate\.(accesswidener|mixins\.json)|assets/modernminecraftmodtemplate/icon\.png|ModernMinecraftModTemplate([^A-Z0-9-]|$)' README.md docs/DEVELOPMENT.md build.gradle gradle.properties LICENSE common fabric neoforge
     assert_no_match 'package [^;]*-' common fabric neoforge

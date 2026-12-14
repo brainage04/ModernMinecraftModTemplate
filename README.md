@@ -5,7 +5,8 @@ ModernMinecraftModTemplate is a Fabric and NeoForge example mod for Minecraft 26
 ## Features
 
 - **Three modules**: `common` for mod logic, `fabric` and `neoforge` for thin loader entrypoints
-- **Example mod**: example commands, a Cloth Config config screen, mixins and an access widener
+- **Example mod**: example commands, a global config file, mixins and an access widener
+- **Config file**: one global file for every setting, edited with operator commands and reloaded without a restart
 - **GameTests**: example server and client GameTests for the sides the mod has
 - **One-shot setup**: a GitHub Actions workflow or `init.sh` renames everything to your mod and chooses `both`, `server` or `client`
 - **Release workflows**: build, GameTests and GitHub, Modrinth and CurseForge releases through MinecraftModConventions
@@ -15,8 +16,28 @@ ModernMinecraftModTemplate is a Fabric and NeoForge example mod for Minecraft 26
 - Minecraft 26.3
 - Java 25+
 - Fabric Loader 0.19.5+ w/ [Fabric API](https://modrinth.com/mod/fabric-api) or NeoForge 26.3.0.99+
-- [Cloth Config](https://modrinth.com/mod/cloth-config) 26.3.159+
-- [Mod Menu](https://modrinth.com/mod/modmenu) (recommended: config button in the mods list)
+- [BrainageLib](https://github.com/brainage04/BrainageLib) 2.0.0+ and below 3.0.0 ([download the latest release](https://github.com/brainage04/BrainageLib/releases/latest))
+
+## Commands
+
+- `/example` - sends the configured example message
+- `/exampleclient` - sends the configured example message on the client
+- `/exampleclient reload` - re-reads `config/modernminecraftmodtemplate.json` on the client
+- `/modernminecraftmodtemplate help` - shows the command summary
+- `/modernminecraftmodtemplate config [status]` - shows every setting (operators only)
+- `/modernminecraftmodtemplate config <setting> [status]` - shows one setting (operators only)
+- `/modernminecraftmodtemplate config log_config_on_startup <enable|disable|toggle>` - changes the setting, saved at once (operators only)
+- `/modernminecraftmodtemplate config example_message <text>` - changes the message, saved at once (operators only)
+- `/modernminecraftmodtemplate config reload` - re-reads `config/modernminecraftmodtemplate.json` (operators only)
+
+Listed in [BrainageLib's](https://github.com/brainage04/BrainageLib#commands) `/servermods` help.
+
+## Config
+
+`config/modernminecraftmodtemplate.json` applies to every world.
+
+- **example_message**: text that `/example` sends, `This is an example command.` by default
+- **log_config_on_startup**: logs the message on startup, enabled by default
 
 ## Credits
 

@@ -1,20 +1,11 @@
-repositories {
-	exclusiveContent {
-		forRepository { maven { url = "https://maven.shedaniel.me/" } }
-		filter { includeGroup "me.shedaniel.cloth" }
-	}
-	exclusiveContent {
-		forRepository { maven { url = "https://maven.terraformersmc.com/releases/" } }
-		filter { includeGroup "com.terraformersmc" }
+workspaceDependencies {
+	siblingMaven('BrainageLib') {
+		coordinate.set("io.github.brainage04:brainagelib:${rootProject.brainagelib_version}")
+		siblingDirectory.set(rootProject.layout.projectDirectory.dir('../BrainageLib'))
 	}
 }
 
 dependencies {
-	// ModMenu
-	implementation("com.terraformersmc:modmenu:${rootProject.modmenu_version}") { exclude group: "net.fabricmc.fabric-api" }
-	productionRuntimeMods("com.terraformersmc:modmenu:${rootProject.modmenu_version}") { exclude group: "net.fabricmc.fabric-api" }
-
-	// Cloth Config
-	implementation("me.shedaniel.cloth:cloth-config-fabric:${rootProject.cloth_config_version}") { exclude group: "net.fabricmc.fabric-api" }
-	productionRuntimeMods("me.shedaniel.cloth:cloth-config-fabric:${rootProject.cloth_config_version}") { exclude group: "net.fabricmc.fabric-api" }
+	implementation "io.github.brainage04:brainagelib:${project.brainagelib_version}"
+	productionRuntimeMods "io.github.brainage04:brainagelib:${project.brainagelib_version}"
 }

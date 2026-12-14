@@ -8,4 +8,10 @@ public class ModernMinecraftModTemplateGameTest {
     public void exampleCommandIsRegistered(final GameTestHelper context) {
         ModernMinecraftModTemplateGameTests.exampleCommandIsRegistered(context);
     }
+
+    @GameTest
+    public void configCommandsChangeSettingsAndReload(final GameTestHelper context) {
+        ModernMinecraftModTemplateConfigCommandScenarios.configCommandsChangeSettingsAndReload(
+                context);
+    }
 }

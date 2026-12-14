@@ -1,5 +1,5 @@
 {
   "depends": {
-    "cloth-config": ">=26.3.159"
+    "brainagelib": ">=${brainagelib_version} <3.0.0"
   }
 }

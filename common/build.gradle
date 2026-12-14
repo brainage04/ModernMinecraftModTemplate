@@ -1,11 +1,10 @@
-repositories {
-	exclusiveContent {
-		forRepository { maven { url = "https://maven.shedaniel.me/" } }
-		filter { includeGroup "me.shedaniel.cloth" }
+workspaceDependencies {
+	siblingMaven('BrainageLib') {
+		coordinate.set("io.github.brainage04:brainagelib:${rootProject.brainagelib_version}")
+		siblingDirectory.set(rootProject.layout.projectDirectory.dir('../BrainageLib'))
 	}
 }
 
 dependencies {
-	// Cloth Config: common code compiles against its loader-neutral API (AutoConfig); each loader module ships its own build.
-	implementation "me.shedaniel.cloth:cloth-config:${rootProject.cloth_config_version}"
+	compileOnly "io.github.brainage04:brainagelib:${rootProject.brainagelib_version}"
 }

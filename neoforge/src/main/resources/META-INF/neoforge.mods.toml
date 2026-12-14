@@ -33,8 +33,8 @@ ordering="NONE"
 side="BOTH"
 
 [[dependencies.modernminecraftmodtemplate]]
-modId="cloth_config"
+modId="brainagelib"
 type="required"
-versionRange="[${cloth_config_version},)"
+versionRange="[${brainagelib_version},3.0.0)"
 ordering="AFTER"
 side="BOTH"

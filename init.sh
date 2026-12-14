@@ -222,8 +222,7 @@ fi
 		| .environment = "*"
 		| .entrypoints = {
 			client: [($package_name + ".fabric." + $main_class + "FabricClient")],
-			main: [($package_name + ".fabric." + $main_class + "Fabric")],
-			modmenu: [($package_name + ".fabric.ModMenuIntegration")]
+			main: [($package_name + ".fabric." + $main_class + "Fabric")]
 		}
 		| .mixins = [
 			($mod_id + ".mixins.json"),
@@ -275,7 +274,7 @@ fi
     both) ;;
     server)
       rewrite_json "$fabric_mod_json" '
-			del(.entrypoints.client, .entrypoints.modmenu)
+			del(.entrypoints.client)
 			| .mixins |= map(select(type != "object" or .environment != "client"))
 		'
       rewrite_json "$fabric_gametest_mod_json" '
@@ -288,9 +287,6 @@ fi
       rm -rf "$common_java/client" "$common_java/mixin/client" "$neoforge_java/neoforge/client" "$common_resources/assets/$mod_id/lang" "$base/fabric/src/client"
       perl -0pi -e 's/\n\[\[mixins\]\]\nconfig="[^"]*\.client\.mixins\.json"\n//' "$neoforge_mods_toml"
 
-      # Mod Menu (with its repository) only serves a client entrypoint.
-      perl -0pi -e 's/\n\texclusiveContent \{\n\t\tforRepository \{ maven \{ url = "https:\/\/maven\.terraformersmc\.com\/[^\n]*\n[^\n]*\n\t\}//; s/\n\t\/\/ ModMenu\n(?:\t[^\n]*com\.terraformersmc:modmenu:[^\n]*\n)+//' "$base/fabric/build.gradle"
-      sed -i '/^modmenu_version=/d' "$base/gradle.properties"
       cat >>"$base/build.gradle" <<'EOF'
 
 multiLoaderModConventions {
@@ -302,15 +298,14 @@ EOF
       perl -0pi -e 's/ \(`src\/main`, plus `src\/client` for client-only code\)/ (`src\/main`)/' "$base/docs/DEVELOPMENT.md"
       perl -0pi -e "s/: \`I${mod_name}Platform\` for both sides, and \`I${mod_name}ClientPlatform\` for the client \\(in \`[^\`]*\`\\)\\./: \`I${mod_name}Platform\`./" "$base/docs/DEVELOPMENT.md"
       perl -0pi -e 's/\nCode that uses Minecraft.s client classes.*?`checkSideImports`\.\n//s' "$base/docs/DEVELOPMENT.md"
-      perl -0pi -e 's/\. It generates a config screen, opened from Mod Menu on Fabric[^\n]*//' "$base/docs/DEVELOPMENT.md"
       perl -0pi -e 's/a server command example \(`ExampleCommand`\) and a client command example \(`ExampleClientCommand`\) in `common`/a server command example (`ExampleCommand`) in `common`/' "$base/docs/DEVELOPMENT.md"
       sed -i -e '/^The template also includes a minimal Fabric client GameTest/d' -e '/^When you initialise with `--side=client`/d' "$base/docs/DEVELOPMENT.md"
-      sed -i -e 's/example commands, a Cloth Config config screen, mixins/example commands, mixins/' -e '/^- \[Mod Menu\]/d' "$base/README.md"
+      sed -i '/^- `\/exampleclient/d' "$base/README.md"
       ;;
     client)
       rewrite_json "$fabric_mod_json" '
 			.environment = "client"
-			| .entrypoints = {client: [.entrypoints.main[0]], modmenu: .entrypoints.modmenu}
+			| .entrypoints = {client: [.entrypoints.main[0]]}
 			| .mixins |= [
 				.[]
 				| select(type == "object" and .environment == "client")
@@ -324,6 +319,8 @@ EOF
 		'
 
       # Server-side pieces: the server command, the server mixin and the server GameTests.
+      # The server command goes with the server command tree.
+      rm -f "$common_java/command/${mod_name}Command.java"
       rm -f \
         "$common_java/command/ExampleCommand.java" \
         "$common_java/command/core/ModCommands.java" \
@@ -336,8 +333,6 @@ EOF
         "$common_java/client/${mod_name}Client.java" \
         "$common_java/client/platform/I${mod_name}ClientPlatform.java"
       rm -rf "$base/common/src/gametest" "$base/neoforge/src/gametest" "$fabric_test_java/command"
-      # Without a server side, Fabric has a single (client) source set, so the Mod Menu integration moves into it.
-      mv "$base/fabric/src/client/java/$package_dir/fabric/ModMenuIntegration.java" "$fabric_java/fabric/ModMenuIntegration.java"
 
       # The client pieces take over the plain names.
       mv "$common_java/client/command/ExampleClientCommand.java" "$common_java/command/ExampleCommand.java"
@@ -379,6 +374,7 @@ EOF
 package $package_name.platform;
 
 import com.mojang.brigadier.CommandDispatcher;
+import java.nio.file.Path;
 import net.minecraft.commands.SharedSuggestionProvider;
 
 /**
@@ -390,6 +386,9 @@ import net.minecraft.commands.SharedSuggestionProvider;
 public interface I${mod_name}Platform {
     /** The loader's display name, for logs. */
     String loaderName();
+
+    /** The loader's config directory. */
+    Path configDirectory();
 
     /** Registers client-side commands, which run without a server round trip. */
     void registerClientCommands(IClientCommandRegistration registration);
@@ -408,7 +407,7 @@ EOF
 package $package_name;
 
 import $package_name.command.core.ModCommands;
-import $package_name.config.ModConfig;
+import $package_name.config.${mod_name}ConfigManager;
 import $package_name.platform.I${mod_name}Platform;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -426,11 +425,13 @@ public final class ${mod_name} {
     public static void initialize(final I${mod_name}Platform platform) {
         LOGGER.info("{} initialising on {}...", MOD_NAME, platform.loaderName());
 
-        ModConfig.init();
+        ${mod_name}ConfigManager.initialize(platform.configDirectory());
         platform.registerClientCommands(ModCommands::register);
 
-        if (ModConfig.get().logConfigOnStartup) {
-            LOGGER.info("Loaded config: exampleMessage='{}'", ModConfig.get().exampleMessage);
+        if (${mod_name}ConfigManager.config().logConfigOnStartup()) {
+            LOGGER.info(
+                    "Loaded config: example_message='{}'",
+                    ${mod_name}ConfigManager.config().exampleMessage());
         }
 
         initialized = true;
@@ -449,8 +450,10 @@ package $package_name.fabric;
 
 import $package_name.${mod_name};
 import $package_name.platform.I${mod_name}Platform;
+import java.nio.file.Path;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.loader.api.FabricLoader;
 
 public final class ${mod_name}Fabric implements ClientModInitializer, I${mod_name}Platform {
     @Override
@@ -464,6 +467,11 @@ public final class ${mod_name}Fabric implements ClientModInitializer, I${mod_nam
     }
 
     @Override
+    public Path configDirectory() {
+        return FabricLoader.getInstance().getConfigDir();
+    }
+
+    @Override
     public void registerClientCommands(final IClientCommandRegistration registration) {
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> registration.register(dispatcher));
     }
@@ -474,28 +482,28 @@ EOF
 package $package_name.neoforge;
 
 import $package_name.${mod_name};
-import $package_name.config.ModConfig;
 import $package_name.platform.I${mod_name}Platform;
-import me.shedaniel.autoconfig.AutoConfigClient;
+import java.nio.file.Path;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
-import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
 
 @Mod(value = ${mod_name}.MOD_ID, dist = Dist.CLIENT)
 public final class ${mod_name}NeoForge implements I${mod_name}Platform {
-    public ${mod_name}NeoForge(final ModContainer container) {
+    public ${mod_name}NeoForge() {
         ${mod_name}.initialize(this);
-        container.registerExtensionPoint(
-                IConfigScreenFactory.class,
-                (modContainer, parent) -> AutoConfigClient.getConfigScreen(ModConfig.class, parent).get());
     }
 
     @Override
     public String loaderName() {
         return "NeoForge";
+    }
+
+    @Override
+    public Path configDirectory() {
+        return FMLPaths.CONFIGDIR.get();
     }
 
     @Override
@@ -520,7 +528,14 @@ EOF
       sed -i '/GameTest bodies shared by both loaders live in/d' "$base/docs/DEVELOPMENT.md"
       perl -0pi -e 's/a server command example \(`ExampleCommand`\) and a client command example \(`ExampleClientCommand`\) in `common`/a client command example (`ExampleCommand`) in `common`/' "$base/docs/DEVELOPMENT.md"
       sed -i '/Plain unit tests for your own code, such as command registration/d' "$base/docs/DEVELOPMENT.md"
-      sed -i -e '/^The template includes a minimal server GameTest/d' -e '/^When you initialise with `--side=client`/d' "$base/docs/DEVELOPMENT.md"
+      sed -i -e '/^The template includes minimal server GameTests/d' -e '/^When you initialise with `--side=client`/d' -e "/^  - \`${mod_name}Command\`/d" "$base/docs/DEVELOPMENT.md"
+      sed -i \
+        -e '/^- `\/example` - sends the configured example message$/d' \
+        -e "/^- \`\\/${mod_id} /d" \
+        -e '/^Listed in \[BrainageLib/,+1d' \
+        -e 's/`\/exampleclient/`\/example/' \
+        -e 's/ on the client$//' \
+        -e 's/^- \*\*Config file\*\*: .*/- **Config file**: one global file for every setting, edited by hand and reloaded with a command/' "$base/README.md"
       ;;
   esac
 

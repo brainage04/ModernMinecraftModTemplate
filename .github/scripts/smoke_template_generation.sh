@@ -69,8 +69,7 @@ assert_no_match() {
   local pattern="$1"
   shift
 
-  if rg -n "$pattern" "$@" >/tmp/template-smoke-rg.out; then
-    cat /tmp/template-smoke-rg.out >&2
+  if rg -n "$pattern" "$@" >&2; then
     exit 1
   fi
 }
@@ -79,9 +78,8 @@ assert_match() {
   local pattern="$1"
   shift
 
-  if ! rg -n "$pattern" "$@" >/tmp/template-smoke-rg.out; then
+  if ! rg -n "$pattern" "$@" >/dev/null; then
     echo "Expected pattern to match: $pattern" >&2
-    cat /tmp/template-smoke-rg.out >&2
     exit 1
   fi
 }
@@ -156,6 +154,7 @@ smoke_side() {
     assert_path_missing "init.sh"
     assert_path_missing ".github/workflows/init.yml"
     assert_path_missing ".github/scripts/smoke_template_generation.sh"
+    assert_path_missing ".omp/skills/verify-modern-mod-template"
     assert_path_missing "src"
     assert_path_exists "${common_java}/config/ModConfig.java"
     assert_path_exists "${common_java}/${main_class}.java"
@@ -324,8 +323,8 @@ require_command jq
 require_command tar
 
 template_root="$(cd "$(dirname "$0")/../.." && pwd)"
-tmp_root="${TMPDIR:-/tmp}/fabric-template-smoke.$$"
-trap 'rm -rf "$tmp_root" /tmp/template-smoke-rg.out' EXIT
+tmp_root=$(mktemp -d -t fabric-template-smoke.XXXXXX)
+trap 'rm -rf "$tmp_root"' EXIT
 
 smoke_side both
 smoke_side server

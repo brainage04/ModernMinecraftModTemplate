@@ -528,6 +528,7 @@ EOF
   find "${module_sources[@]}" -depth -type d -empty -exec rmdir {} +
 
   rm -f "$base"/.github/scripts/smoke_template_generation.sh
+  rm -rf "$base/.omp/skills/verify-modern-mod-template"
   rmdir "$base"/.github/scripts 2>/dev/null || true
   if [ "$preserve_workflows" != "true" ]; then
     rm "$base"/.github/workflows/init.yml

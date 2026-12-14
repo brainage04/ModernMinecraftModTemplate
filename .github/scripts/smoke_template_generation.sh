@@ -204,6 +204,8 @@ smoke_side() {
       assert_path_exists "${common_java}/mixin/ExampleMixin.java"
       assert_path_exists "${common_resources}/${mod_id}.mixins.json"
       assert_path_exists "common/src/gametest/java/${package_dir}/${main_class}GameTests.java"
+      assert_path_exists "common/src/gametest/java/${package_dir}/${main_class}ConfigCommandScenarios.java"
+      assert_path_exists "neoforge/src/gametest/resources/data/${mod_id}/test_instance/config_commands_change_settings_and_reload.json"
       assert_path_exists "fabric/src/gametest/java/${package_dir}/${main_class}GameTest.java"
       assert_path_exists "neoforge/src/gametest/java/${package_dir}/neoforge/${main_class}NeoForgeGameTest.java"
       assert_path_exists "neoforge/src/gametest/resources/data/${mod_id}/test_instance/example_command_is_registered.json"

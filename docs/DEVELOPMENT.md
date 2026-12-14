@@ -52,7 +52,7 @@ For local development after initialisation:
   - `./gradlew build` builds and tests both loaders and collects the Fabric JAR (`<archives_base_name>-<version>.jar`) and the NeoForge JAR (`<archives_base_name>-neoforge-<version>.jar`) in `build/libs`. Players install exactly one of them, matching their loader, plus [BrainageLib](https://github.com/brainage04/BrainageLib) (and Fabric API on Fabric)
   - The example config (`ModernMinecraftModTemplateConfigManager` in `common`) keeps every setting in `config/<mod_id>.json` through BrainageLib's `ConfigFile`, and the example commands read their message from it
   - `ModernMinecraftModTemplateCommand` adds the operator commands under `/<mod_id> config`, and `ModernMinecraftModTemplate` registers the mod with BrainageLib's `/servermods` help
-  - BrainageLib is a dependency on both loaders. `ci_prepare_siblings` in `gradle.properties` makes CI clone BrainageLib at the commit of its `v2.0.0` tag beside the checkout, as `../BrainageLib`, and publish it to its local repo. A local build needs the same: `git clone --branch v2.0.0 https://github.com/brainage04/BrainageLib.git ../BrainageLib`, then `../BrainageLib/gradlew -p ../BrainageLib publishAllPublicationsToLocalRepository`
+  - BrainageLib is a dependency on both loaders, resolved from Maven Central or from a sibling checkout's `build/local-repo` (the conventions' `workspaceDependencies` blocks in the module `build.gradle` files)
   - The template includes a server command example (`ExampleCommand`) and a client command example (`ExampleClientCommand`) in `common`, registered on each loader through the platform contract
   - `./gradlew build` also fails on unformatted code (Spotless with google-java-format), on Checkstyle findings and on deprecation, unchecked and rawtypes warnings, the conventions' strict quality policy. `./gradlew fixStyle` fixes the sources
 
@@ -62,7 +62,7 @@ The template includes example tests under `fabric/src/test/java` that show two u
   - Fabric-aware tests that boot Fabric Loader and inspect loaded mod metadata
   - Plain unit tests for your own code, such as command registration
 
-The template includes minimal server GameTests in `common/src/gametest/java` that check the example command was registered on the server and drive the `config` commands against a temporary config directory. Fabric runs it through the `@GameTest` method in `fabric/src/gametest`. NeoForge runs it through the test function registered in `neoforge/src/gametest` and its `test_instance` data.
+The template includes minimal server GameTests in `common/src/gametest/java` that check the example command was registered on the server and drive the `config` commands against a temporary config directory. Fabric runs them through the `@GameTest` methods in `fabric/src/gametest`. NeoForge runs them through the test functions registered in `neoforge/src/gametest` and their `test_instance` data.
 The production runs don't use the development classpath: other mods the packaged mod needs go in `productionRuntimeMods` (BrainageLib in `fabric/build.gradle` and `neoforge/build.gradle`).
 
 The template also includes a minimal Fabric client GameTest that boots the client, connects to an in-process dedicated server through MinecraftModConventions's defensive client-join helper, starts the recording handshake, and checks that the client initializer ran in an in-world context.

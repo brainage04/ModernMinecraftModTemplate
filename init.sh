@@ -319,7 +319,6 @@ EOF
 		'
 
       # Server-side pieces: the server command, the server mixin and the server GameTests.
-      # The server command goes with the server command tree.
       rm -f "$common_java/command/${mod_name}Command.java"
       rm -f \
         "$common_java/command/ExampleCommand.java" \

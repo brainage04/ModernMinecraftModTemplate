@@ -17,10 +17,11 @@ public class ExampleClientCommand {
 
     public static int reload() {
         if (!ModernMinecraftModTemplateConfigManager.reload()) {
-            return send(
+            send(
                     "Could not reload "
                             + ModernMinecraftModTemplateConfigManager.FILE_NAME
                             + ", the current settings were kept.");
+            return 0;
         }
         send("Reloaded " + ModernMinecraftModTemplateConfigManager.FILE_NAME + ".");
         return 1;

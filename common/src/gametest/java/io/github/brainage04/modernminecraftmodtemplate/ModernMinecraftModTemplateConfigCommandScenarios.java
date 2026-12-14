@@ -166,8 +166,14 @@ public final class ModernMinecraftModTemplateConfigCommandScenarios {
         } finally {
             deleteRecursively(directory);
             ModernMinecraftModTemplateConfigManager.initialize(originalDirectory);
-            ModernMinecraftModTemplateConfigManager.setExampleMessage(originalMessage);
-            ModernMinecraftModTemplateConfigManager.setLogConfigOnStartup(originalLog);
+            if (!originalMessage.equals(
+                    ModernMinecraftModTemplateConfigManager.config().exampleMessage())) {
+                ModernMinecraftModTemplateConfigManager.setExampleMessage(originalMessage);
+            }
+            if (originalLog
+                    != ModernMinecraftModTemplateConfigManager.config().logConfigOnStartup()) {
+                ModernMinecraftModTemplateConfigManager.setLogConfigOnStartup(originalLog);
+            }
         }
         context.succeed();
     }

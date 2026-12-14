@@ -9,11 +9,14 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Stream;
+import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.permissions.PermissionSet;
 
@@ -30,14 +33,16 @@ public final class ModernMinecraftModTemplateConfigCommandScenarios {
         final MinecraftServer server = context.getLevel().getServer();
         final CommandDispatcher<CommandSourceStack> dispatcher =
                 server.getCommands().getDispatcher();
+        final Feedback feedback = new Feedback();
         final CommandSourceStack operator =
                 server.createCommandSourceStack()
-                        .withPermission(PermissionSet.ALL_PERMISSIONS)
-                        .withSuppressedOutput();
+                        .withSource(feedback)
+                        .withPermission(PermissionSet.ALL_PERMISSIONS);
         final CommandSourceStack player =
                 server.createCommandSourceStack()
                         .withPermission(PermissionSet.NO_PERMISSIONS)
                         .withSuppressedOutput();
+        final Path originalDirectory = ModernMinecraftModTemplateConfigManager.directory();
         final Path directory = createTempDirectory();
         final Path file = directory.resolve(ModernMinecraftModTemplateConfigManager.FILE_NAME);
         try {
@@ -70,16 +75,33 @@ public final class ModernMinecraftModTemplateConfigCommandScenarios {
                     "enable must set the setting");
 
             context.assertTrue(
-                    run(dispatcher, operator, CONFIG + MESSAGE + " Hello there, world") == SUCCESS
+                    run(dispatcher, operator, CONFIG + MESSAGE + " set Hello there, world")
+                                    == SUCCESS
                             && "Hello there, world"
                                     .equals(
                                             ModernMinecraftModTemplateConfigManager.config()
                                                     .exampleMessage())
                             && read(file).contains("\"" + MESSAGE + "\": \"Hello there, world\""),
                     "a multi-word message must apply at once and be saved");
+            feedback.clear();
             context.assertTrue(
-                    run(dispatcher, operator, "example") == SUCCESS,
-                    "/example must send the live message");
+                    run(dispatcher, operator, "example") == SUCCESS
+                            && feedback.contains("Hello there, world"),
+                    "/example must send the live message, got " + feedback.messages());
+            context.assertTrue(
+                    run(dispatcher, operator, CONFIG + MESSAGE + " set status update") == SUCCESS
+                            && "status update"
+                                    .equals(
+                                            ModernMinecraftModTemplateConfigManager.config()
+                                                    .exampleMessage()),
+                    "a message that starts with status must be settable");
+            context.assertTrue(
+                    run(dispatcher, operator, CONFIG + MESSAGE + " set status") == SUCCESS
+                            && "status"
+                                    .equals(
+                                            ModernMinecraftModTemplateConfigManager.config()
+                                                    .exampleMessage()),
+                    "a message that is the word status must be settable");
 
             write(file, "{\"" + LOG + "\": false}");
             context.assertTrue(
@@ -123,19 +145,9 @@ public final class ModernMinecraftModTemplateConfigCommandScenarios {
             context.assertTrue(refused, "config must require operator permission");
         } finally {
             deleteRecursively(directory);
-            restoreManager();
+            ModernMinecraftModTemplateConfigManager.initialize(originalDirectory);
         }
         context.succeed();
-    }
-
-    private static void restoreManager() {
-        final Path directory = createTempDirectory();
-        directory.toFile().deleteOnExit();
-        ModernMinecraftModTemplateConfigManager.initialize(directory);
-        directory
-                .resolve(ModernMinecraftModTemplateConfigManager.FILE_NAME)
-                .toFile()
-                .deleteOnExit();
     }
 
     private static int run(
@@ -193,6 +205,42 @@ public final class ModernMinecraftModTemplateConfigCommandScenarios {
             }
         } catch (IOException exception) {
             throw new UncheckedIOException(exception);
+        }
+    }
+
+    private static final class Feedback implements CommandSource {
+        private final List<String> messages = new ArrayList<>();
+
+        void clear() {
+            this.messages.clear();
+        }
+
+        List<String> messages() {
+            return this.messages;
+        }
+
+        boolean contains(final String text) {
+            return this.messages.stream().anyMatch(message -> message.contains(text));
+        }
+
+        @Override
+        public void sendSystemMessage(final Component message) {
+            this.messages.add(message.getString());
+        }
+
+        @Override
+        public boolean acceptsSuccess() {
+            return true;
+        }
+
+        @Override
+        public boolean acceptsFailure() {
+            return true;
+        }
+
+        @Override
+        public boolean shouldInformAdmins() {
+            return false;
         }
     }
 }

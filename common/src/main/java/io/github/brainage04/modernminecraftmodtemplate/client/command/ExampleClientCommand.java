@@ -3,6 +3,7 @@ package io.github.brainage04.modernminecraftmodtemplate.client.command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import io.github.brainage04.modernminecraftmodtemplate.config.ModernMinecraftModTemplateConfigManager;
+import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
@@ -16,14 +17,18 @@ public class ExampleClientCommand {
     }
 
     public static int reload() {
+        return reload(ExampleClientCommand::send);
+    }
+
+    static int reload(final Consumer<String> output) {
         if (!ModernMinecraftModTemplateConfigManager.reload()) {
-            send(
+            output.accept(
                     "Could not reload "
                             + ModernMinecraftModTemplateConfigManager.FILE_NAME
                             + ", the current settings were kept.");
             return 0;
         }
-        send("Reloaded " + ModernMinecraftModTemplateConfigManager.FILE_NAME + ".");
+        output.accept("Reloaded " + ModernMinecraftModTemplateConfigManager.FILE_NAME + ".");
         return 1;
     }
 

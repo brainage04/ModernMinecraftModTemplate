@@ -21,12 +21,14 @@ public final class ModernMinecraftModTemplateConfigManager {
     private static final Gson GSON =
             new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
     private static ConfigFile<ModernMinecraftModTemplateConfig> file;
+    private static Path directory;
     private static volatile ModernMinecraftModTemplateConfig current =
             new ModernMinecraftModTemplateConfig();
 
     private ModernMinecraftModTemplateConfigManager() {}
 
     public static synchronized void initialize(final Path configDirectory) {
+        directory = configDirectory;
         file =
                 ConfigFile.builder(
                                 configDirectory.resolve(FILE_NAME),
@@ -39,6 +41,11 @@ public final class ModernMinecraftModTemplateConfigManager {
                         .build();
         file.loadOrCreate();
         current = file.value();
+    }
+
+    /** The directory holding the file, as given to {@link #initialize(Path)}. */
+    public static synchronized Path directory() {
+        return directory;
     }
 
     /** The settings in effect. Read it on every use: a reload replaces the instance. */

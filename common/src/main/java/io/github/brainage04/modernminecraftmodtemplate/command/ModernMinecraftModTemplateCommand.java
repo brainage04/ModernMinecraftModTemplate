@@ -29,7 +29,7 @@ public final class ModernMinecraftModTemplateCommand {
                             "/modernminecraftmodtemplate config log_config_on_startup"
                                     + " <enable|disable|toggle> – change the setting and save it")
                     .line(
-                            "/modernminecraftmodtemplate config example_message <text> – change the"
+                            "/modernminecraftmodtemplate config example_message set <text> – change the"
                                     + " message and save it")
                     .line(
                             "/modernminecraftmodtemplate config reload – re-read %s",
@@ -90,17 +90,21 @@ public final class ModernMinecraftModTemplateCommand {
                                                                                 context
                                                                                         .getSource())))
                                         .then(
-                                                argument(
-                                                                MESSAGE_ARGUMENT,
-                                                                StringArgumentType.greedyString())
-                                                        .executes(
-                                                                context ->
-                                                                        changeMessage(
-                                                                                context.getSource(),
+                                                literal("set")
+                                                        .then(
+                                                                argument(
+                                                                                MESSAGE_ARGUMENT,
                                                                                 StringArgumentType
-                                                                                        .getString(
-                                                                                                context,
-                                                                                                MESSAGE_ARGUMENT)))));
+                                                                                        .greedyString())
+                                                                        .executes(
+                                                                                context ->
+                                                                                        changeMessage(
+                                                                                                context
+                                                                                                        .getSource(),
+                                                                                                StringArgumentType
+                                                                                                        .getString(
+                                                                                                                context,
+                                                                                                                MESSAGE_ARGUMENT))))));
         dispatcher.register(literal(COMMAND_NAME).then(config));
     }
 

@@ -27,7 +27,7 @@ ModernMinecraftModTemplate is a Fabric and NeoForge example mod for Minecraft 26
 - `/modernminecraftmodtemplate config [status]` - shows every setting (operators only)
 - `/modernminecraftmodtemplate config <setting> [status]` - shows one setting (operators only)
 - `/modernminecraftmodtemplate config log_config_on_startup <enable|disable|toggle>` - changes the setting, saved at once (operators only)
-- `/modernminecraftmodtemplate config example_message <text>` - changes the message, saved at once (operators only)
+- `/modernminecraftmodtemplate config example_message set <text>` - changes the message, saved at once (operators only)
 - `/modernminecraftmodtemplate config reload` - re-reads `config/modernminecraftmodtemplate.json` (operators only)
 
 Listed in [BrainageLib's](https://github.com/brainage04/BrainageLib#commands) `/servermods` help.

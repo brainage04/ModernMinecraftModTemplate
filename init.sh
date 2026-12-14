@@ -284,7 +284,7 @@ fi
       rm -f \
         "$common_resources/${mod_id}.client.mixins.json" \
         "$fabric_gametest_java/${mod_name}ClientGameTest.java"
-      rm -rf "$common_java/client" "$common_java/mixin/client" "$neoforge_java/neoforge/client" "$common_resources/assets/$mod_id/lang" "$base/fabric/src/client"
+      rm -rf "$common_java/client" "$common_java/mixin/client" "$neoforge_java/neoforge/client" "$common_resources/assets/$mod_id/lang" "$base/fabric/src/client" "$fabric_test_java/client"
       perl -0pi -e 's/\n\[\[mixins\]\]\nconfig="[^"]*\.client\.mixins\.json"\n//' "$neoforge_mods_toml"
 
       cat >>"$base/build.gradle" <<'EOF'
@@ -332,6 +332,13 @@ EOF
         "$common_java/client/${mod_name}Client.java" \
         "$common_java/client/platform/I${mod_name}ClientPlatform.java"
       rm -rf "$base/common/src/gametest" "$base/neoforge/src/gametest" "$fabric_test_java/command"
+      mkdir -p "$fabric_test_java/command"
+      mv "$fabric_test_java/client/command/ExampleClientCommandTest.java" "$fabric_test_java/command/ExampleCommandTest.java"
+      rmdir "$fabric_test_java/client/command" "$fabric_test_java/client"
+      sed -i \
+        -e "s/^package ${package_name_replacement}\\.client\\.command;/package ${package_name_replacement}.command;/" \
+        -e 's/ExampleClientCommand/ExampleCommand/g' \
+        "$fabric_test_java/command/ExampleCommandTest.java"
 
       # The client pieces take over the plain names.
       mv "$common_java/client/command/ExampleClientCommand.java" "$common_java/command/ExampleCommand.java"

@@ -186,9 +186,7 @@ fi
   fabric_mod_json="$base/fabric/src/main/resources/fabric.mod.json"
   fabric_gametest_mod_json="$base/fabric/src/gametest/resources/fabric.mod.json"
 
-  # Use placeholders so later replacements cannot rewrite text inserted by
-  # earlier replacements. This matters when the new mod id contains the
-  # template mod id as a prefix, or the repository name contains the template name.
+  # Placeholders prevent a second substitution when the new name contains the template name.
   find "${module_sources[@]}" -type f ! -name 'fabric.mod.json' ! -name '*.png' -exec sed -i \
     -e "s#https://github\.com/brainage04/ModernMinecraftModTemplate#$repository_url_placeholder#g" \
     -e "s/io\.github\.brainage04\.modernminecraftmodtemplate/$package_name_placeholder/g" \
@@ -197,9 +195,7 @@ fi
     -e "s/$package_name_placeholder/$package_name_replacement/g" \
     -e "s#$repository_url_placeholder#$repository_url_replacement#g" {} +
 
-  # Rename every file and directory named after the template (packages, classes,
-  # mixin configs, the access widener, asset and data namespaces). -depth renames
-  # children before their parents, so every path stays valid while it is renamed.
+  # Rename children first so renaming a parent cannot invalidate their paths.
   find "${module_sources[@]}" -depth \( -name '*modernminecraftmodtemplate*' -o -name '*ModernMinecraftModTemplate*' \) -print0 |
     while IFS= read -r -d '' path; do
       name=$(basename "$path")
@@ -261,8 +257,7 @@ fi
     -e "s/ModernMinecraftModTemplate/$mod_name_replacement/g" \
     -e "s/$package_name_placeholder/$package_name_replacement/g" "$base/gradle.properties"
 
-  # The root project name is the repository name: the release conventions derive the
-  # GitHub repository from it.
+  # Release conventions derive the GitHub repository from the root project name.
   sed -i -e "s#^rootProject\.name = .*#rootProject.name = '$(sed_escape_path_replacement "$mod_name_raw")'#" "$base/settings.gradle"
 
   sed -i \
@@ -323,7 +318,6 @@ EOF
 			| del(.entrypoints["fabric-gametest"])
 		'
 
-      # Server-side pieces: the server command, the server mixin and the server GameTests.
       rm -f \
         "$common_java/command/ExampleCommand.java" \
         "$common_java/command/core/ModCommands.java" \
@@ -339,7 +333,6 @@ EOF
       # Without a server side, Fabric has a single (client) source set, so the Mod Menu integration moves into it.
       mv "$base/fabric/src/client/java/$package_dir/fabric/ModMenuIntegration.java" "$fabric_java/fabric/ModMenuIntegration.java"
 
-      # The client pieces take over the plain names.
       mv "$common_java/client/command/ExampleClientCommand.java" "$common_java/command/ExampleCommand.java"
       sed -i \
         -e "s/^package ${package_name_replacement}\\.client\\.command;/package ${package_name_replacement}.command;/" \
@@ -443,7 +436,6 @@ public final class ${mod_name} {
     }
 }
 EOF
-      # Without a server side, Fabric has a single (client) source set.
       cat >"$fabric_java/fabric/${mod_name}Fabric.java" <<EOF
 package $package_name.fabric;
 
@@ -524,7 +516,6 @@ EOF
       ;;
   esac
 
-  # Drop directories left empty by the removals above.
   find "${module_sources[@]}" -depth -type d -empty -exec rmdir {} +
 
   rm -f "$base"/.github/scripts/smoke_template_generation.sh
@@ -533,8 +524,7 @@ EOF
     rm "$base"/.github/workflows/init.yml
   fi
   if [ "$format_sources" = "true" ]; then
-    # Renaming the classes changes line lengths, and the strict quality policy fails the build on sources that
-    # google-java-format would wrap differently.
+    # A longer class name can change where google-java-format wraps a line.
     (cd "$base" && ./gradlew --no-daemon --console=plain fixStyle) ||
       echo "Warning: './gradlew fixStyle' failed; run it before the first build." >&2
   fi

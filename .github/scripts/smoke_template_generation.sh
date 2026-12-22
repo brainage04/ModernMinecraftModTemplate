@@ -169,7 +169,7 @@ smoke_side() {
     assert_path_exists "neoforge/src/main/resources/META-INF/accesstransformer.cfg"
     assert_no_match 'smoke_template_generation' .github/workflows/build.yml
     assert_no_match 'scripts=\(\.github/scripts/\*\.sh\)|shellcheck "\$\{scripts\[@\]\}"|init\.sh' .github/workflows/build.yml
-    assert_match "^curseforge_project_slug=${mod_id}\$" gradle.properties
+    assert_match "^project_slug=${mod_id}\$" gradle.properties
     assert_match "^rootProject\\.name = 'ModernMinecraftModTemplate-${side}_42'\$" settings.gradle
     assert_match 'io\.github\.brainage04\.multiloader-mod-conventions' build.gradle settings.gradle
 

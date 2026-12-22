@@ -42,6 +42,7 @@ prepare_conventions_dependency() {
 
   # Generated projects resolve the convention plugins from ../MinecraftModConventions,
   # exactly like the template itself.
+  export ORG_GRADLE_PROJECT_useLocalConventions=true
   if [ ! -e "$target" ]; then
     ln -s "$source" "$target"
   fi

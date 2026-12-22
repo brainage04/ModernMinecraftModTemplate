@@ -202,9 +202,7 @@ smoke_side() {
       assert_path_exists "${common_java}/mixin/ExampleMixin.java"
       assert_path_exists "${common_resources}/${mod_id}.mixins.json"
       assert_path_exists "common/src/gametest/java/${package_dir}/${main_class}GameTests.java"
-      assert_path_exists "fabric/src/gametest/java/${package_dir}/${main_class}GameTest.java"
-      assert_path_exists "neoforge/src/gametest/java/${package_dir}/neoforge/${main_class}NeoForgeGameTest.java"
-      assert_path_exists "neoforge/src/gametest/resources/data/${mod_id}/test_instance/example_command_is_registered.json"
+      assert_path_missing "neoforge/src/gametest"
       assert_path_exists "fabric/src/test/java/${package_dir}/command/ExampleCommandTest.java"
       assert_match 'reusable-client-gametests\.yml@' .github/workflows/build.yml
       assert_match 'fabricClientGameTests = false' build.gradle
@@ -214,7 +212,7 @@ smoke_side() {
       assert_no_match 'client\.mixins\.json' "$neoforge_mods_toml"
       assert_json_compact "$fabric_mod_json" '.entrypoints' "{\"main\":[\"${package_name}.fabric.${main_class}Fabric\"]}"
       assert_json_compact "$fabric_mod_json" '.mixins' "[\"${mod_id}.mixins.json\"]"
-      assert_json_compact "$fabric_gametest_mod_json" '.entrypoints' "{\"fabric-gametest\":[\"${package_name}.${main_class}GameTest\"]}"
+      assert_json_compact "$fabric_gametest_mod_json" '.entrypoints' "{\"fabric-gametest\":[\"${package_name}.gametest.FabricServerGameTests\"]}"
       assert_no_match 'Mod Menu|config screen' README.md
       assert_no_match 'minimal Fabric client GameTest|from it\.$' docs/DEVELOPMENT.md
     elif [ "$side" = "both" ]; then
@@ -231,9 +229,8 @@ smoke_side() {
       assert_path_exists "fabric/src/client/java/${package_dir}/fabric/${main_class}FabricClient.java"
       assert_path_exists "neoforge/src/main/java/${package_dir}/neoforge/client/${main_class}NeoForgeClient.java"
       assert_path_exists "common/src/gametest/java/${package_dir}/${main_class}GameTests.java"
-      assert_path_exists "fabric/src/gametest/java/${package_dir}/${main_class}GameTest.java"
       assert_path_exists "fabric/src/gametest/java/${package_dir}/${main_class}ClientGameTest.java"
-      assert_path_exists "neoforge/src/gametest/java/${package_dir}/neoforge/${main_class}NeoForgeGameTest.java"
+      assert_path_missing "neoforge/src/gametest"
       assert_path_exists "fabric/src/test/java/${package_dir}/command/ExampleCommandTest.java"
       assert_match 'reusable-client-gametests\.yml@' .github/workflows/build.yml
       assert_no_match 'multiLoaderModConventions' build.gradle
@@ -243,7 +240,7 @@ smoke_side() {
       assert_match "config=\"${mod_id}\\.client\\.mixins\\.json\"" "$neoforge_mods_toml"
       assert_json_compact "$fabric_mod_json" '.entrypoints | to_entries | sort_by(.key) | from_entries' "{\"client\":[\"${package_name}.fabric.${main_class}FabricClient\"],\"main\":[\"${package_name}.fabric.${main_class}Fabric\"],\"modmenu\":[\"${package_name}.fabric.ModMenuIntegration\"]}"
       assert_json_compact "$fabric_mod_json" '.mixins' "[\"${mod_id}.mixins.json\",{\"config\":\"${mod_id}.client.mixins.json\",\"environment\":\"client\"}]"
-      assert_json_compact "$fabric_gametest_mod_json" '.entrypoints | to_entries | sort_by(.key) | from_entries' "{\"fabric-client-gametest\":[\"${package_name}.${main_class}ClientGameTest\"],\"fabric-gametest\":[\"${package_name}.${main_class}GameTest\"]}"
+      assert_json_compact "$fabric_gametest_mod_json" '.entrypoints | to_entries | sort_by(.key) | from_entries' "{\"fabric-client-gametest\":[\"${package_name}.${main_class}ClientGameTest\"],\"fabric-gametest\":[\"${package_name}.gametest.FabricServerGameTests\"]}"
     else
       assert_path_missing "fabric/src/client"
       assert_path_missing "common/src/gametest"

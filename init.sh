@@ -243,7 +243,7 @@ fi
 		| .environment = "*"
 		| .entrypoints = {
 			"fabric-client-gametest": [($package_name + "." + $main_class + "ClientGameTest")],
-			"fabric-gametest": [($package_name + "." + $main_class + "GameTest")]
+			"fabric-gametest": [($package_name + ".gametest.FabricServerGameTests")]
 		}
 	' \
     --arg mod_id "$mod_id" \
@@ -323,13 +323,12 @@ EOF
         "$common_java/command/core/ModCommands.java" \
         "$common_java/mixin/ExampleMixin.java" \
         "$common_resources/${mod_id}.mixins.json" \
-        "$fabric_gametest_java/${mod_name}GameTest.java" \
         "$neoforge_java/neoforge/${mod_name}NeoForge.java" \
         "$neoforge_java/neoforge/client/${mod_name}NeoForgeClient.java" \
         "$fabric_java/fabric/${mod_name}Fabric.java" \
         "$common_java/client/${mod_name}Client.java" \
         "$common_java/client/platform/I${mod_name}ClientPlatform.java"
-      rm -rf "$base/common/src/gametest" "$base/neoforge/src/gametest" "$fabric_test_java/command"
+      rm -rf "$base/common/src/gametest" "$fabric_test_java/command"
       # Without a server side, Fabric has a single (client) source set, so the Mod Menu integration moves into it.
       mv "$base/fabric/src/client/java/$package_dir/fabric/ModMenuIntegration.java" "$fabric_java/fabric/ModMenuIntegration.java"
 
@@ -506,7 +505,6 @@ multiLoaderModConventions {
 EOF
 
       perl -0pi -e 's/ \(`src\/main`, plus `src\/client` for client-only code\)/ (`src\/main`)/' "$base/docs/DEVELOPMENT.md"
-      perl -0pi -e 's/ \(mirror every access widener entry there\) and the NeoForge GameTest registration/ (mirror every access widener entry there)/' "$base/docs/DEVELOPMENT.md"
       perl -0pi -e "s/: \`I${mod_name}Platform\` for both sides, and \`I${mod_name}ClientPlatform\` for the client \\(in \`[^\`]*\`\\)\\./: \`I${mod_name}Platform\`./" "$base/docs/DEVELOPMENT.md"
       perl -0pi -e 's/\nCode that uses Minecraft.s client classes.*?`checkSideImports`\.\n//s' "$base/docs/DEVELOPMENT.md"
       sed -i '/GameTest bodies shared by both loaders live in/d' "$base/docs/DEVELOPMENT.md"

@@ -10,7 +10,7 @@
 			"io.github.brainage04.modernminecraftmodtemplate.ModernMinecraftModTemplateClientGameTest"
 		],
 		"fabric-gametest": [
-			"io.github.brainage04.modernminecraftmodtemplate.ModernMinecraftModTemplateGameTest"
+			"io.github.brainage04.modernminecraftmodtemplate.gametest.FabricServerGameTests"
 		]
 	}
 }

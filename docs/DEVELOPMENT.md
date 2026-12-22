@@ -5,7 +5,7 @@ This page covers only what differs from [Building and GameTests](https://github.
 The project is split into three Gradle modules:
   - `common` holds all mod logic: commands, config, mixins, the access widener, assets and data. It compiles against vanilla Minecraft and never imports `net.fabricmc.*` or `net.neoforged.*`
   - `fabric` holds the Fabric entrypoints (`src/main`, plus `src/client` for client-only code), `fabric.mod.json`, the Fabric GameTests and the unit tests
-  - `neoforge` holds the NeoForge `@Mod` entrypoints, `META-INF/neoforge.mods.toml`, `META-INF/accesstransformer.cfg` (mirror every access widener entry there) and the NeoForge GameTest registration
+  - `neoforge` holds the NeoForge `@Mod` entrypoints, `META-INF/neoforge.mods.toml`, `META-INF/accesstransformer.cfg` (mirror every access widener entry there)
 
 Common code reaches loader services through the small contract in `common/src/main/java/io/github/brainage04/modernminecraftmodtemplate/platform`: `IModernMinecraftModTemplatePlatform` for both sides, and `IModernMinecraftModTemplateClientPlatform` for the client (in `common/src/main/java/io/github/brainage04/modernminecraftmodtemplate/client/platform`).
 Each loader's entrypoint implements it by wiring the loader's own events, so the loader modules stay thin adapters.
@@ -60,7 +60,7 @@ The template includes example tests under `fabric/src/test/java` that show two u
   - Fabric-aware tests that boot Fabric Loader and inspect loaded mod metadata
   - Plain unit tests for your own code, such as command registration
 
-The template includes a minimal server GameTest in `common/src/gametest/java` that checks the example command was registered on the server. Fabric runs it through the `@GameTest` method in `fabric/src/gametest`. NeoForge runs it through the test function registered in `neoforge/src/gametest` and its `test_instance` data.
+The template includes a minimal server GameTest in `common/src/gametest/java` that checks the example command was registered on the server. `@ServerGameTest` marks it, and the build generates what each loader needs to run it.
 The production runs don't use the development classpath: other mods the packaged mod needs go in `productionRuntimeMods` (Cloth Config in `fabric/build.gradle` and `neoforge/build.gradle`).
 
 The template also includes a minimal Fabric client GameTest that boots the client, connects to an in-process dedicated server through MinecraftModConventions's defensive client-join helper, starts the recording handshake, and checks that the client initializer ran in an in-world context.

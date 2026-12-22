@@ -1,11 +1,13 @@
 package io.github.brainage04.modernminecraftmodtemplate;
 
 import io.github.brainage04.modernminecraftmodtemplate.command.ExampleCommand;
+import io.github.brainage04.modernminecraftmodtemplate.gametest.ServerGameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 
 public final class ModernMinecraftModTemplateGameTests {
     private ModernMinecraftModTemplateGameTests() {}
 
+    @ServerGameTest
     public static void exampleCommandIsRegistered(final GameTestHelper context) {
         context.assertTrue(
                 context.getLevel()

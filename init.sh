@@ -299,7 +299,7 @@ EOF
       perl -0pi -e 's/\nCode that uses Minecraft.s client classes.*?`checkSideImports`\.\n//s' "$base/docs/DEVELOPMENT.md"
       perl -0pi -e 's/\. It generates a config screen, opened from Mod Menu on Fabric[^\n]*//' "$base/docs/DEVELOPMENT.md"
       perl -0pi -e 's/a server command example \(`ExampleCommand`\) and a client command example \(`ExampleClientCommand`\) in `common`/a server command example (`ExampleCommand`) in `common`/' "$base/docs/DEVELOPMENT.md"
-      sed -i -e '/^The template also includes a minimal Fabric client GameTest/d' -e '/^When you initialise with `--side=client`/d' "$base/docs/DEVELOPMENT.md"
+      sed -i -e '/^The template also includes a minimal Fabric client GameTest/d' -e "/^When you initialise with \`--side=client\`/d" "$base/docs/DEVELOPMENT.md"
       sed -i -e 's/example commands, a Cloth Config config screen, mixins/example commands, mixins/' -e '/^- \[Mod Menu\]/d' "$base/README.md"
       ;;
     client)
@@ -512,7 +512,7 @@ EOF
       sed -i '/GameTest bodies shared by both loaders live in/d' "$base/docs/DEVELOPMENT.md"
       perl -0pi -e 's/a server command example \(`ExampleCommand`\) and a client command example \(`ExampleClientCommand`\) in `common`/a client command example (`ExampleCommand`) in `common`/' "$base/docs/DEVELOPMENT.md"
       sed -i '/Plain unit tests for your own code, such as command registration/d' "$base/docs/DEVELOPMENT.md"
-      sed -i -e '/^The template includes a minimal server GameTest/d' -e '/^When you initialise with `--side=client`/d' "$base/docs/DEVELOPMENT.md"
+      sed -i -e '/^The template includes a minimal server GameTest/d' -e "/^When you initialise with \`--side=client\`/d" "$base/docs/DEVELOPMENT.md"
       ;;
   esac
 

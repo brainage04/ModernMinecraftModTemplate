@@ -35,6 +35,7 @@ jobs:
     uses: brainage04/MinecraftModConventions/.github/workflows/reusable-client-gametests.yml@v3.12.0
     with:
       settings: ${{ needs.config.outputs.settings }}
+      gradle_task: :fabric:runProductionClientGameTest
 
   production-gametests:
     needs: config

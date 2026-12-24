@@ -2,6 +2,7 @@ package io.github.brainage04.modernminecraftmodtemplate;
 
 import io.github.brainage04.minecraftmodconventions.ClientGameTestRecorder;
 import io.github.brainage04.minecraftmodconventions.ClientGameTestServers;
+import io.github.brainage04.minecraftmodconventions.UiChecks;
 import io.github.brainage04.modernminecraftmodtemplate.client.ModernMinecraftModTemplateClient;
 import java.util.Properties;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -37,6 +38,11 @@ public class ModernMinecraftModTemplateClientGameTest implements FabricClientGam
 
                                 return null;
                             });
+
+                    // Every screen and HUD element goes here, such as
+                    // .screen("Settings", () -> new SettingsScreen(null)) and
+                    // .hud("Panel", graphics -> panel.render(graphics)).
+                    UiChecks.forMod(ModernMinecraftModTemplate.MOD_ID).run(context);
 
                     ClientGameTestRecorder.startRecording(context);
                     ClientGameTestRecorder.showStep(

@@ -1,6 +1,6 @@
 {
   "modernminecraftmodtemplate.example.client": "ModernMinecraftModTemplate client resources loaded.",
   "text.autoconfig.modernminecraftmodtemplate.title": "ModernMinecraftModTemplate Settings",
-  "text.autoconfig.modernminecraftmodtemplate.option.logConfigOnStartup": "Log config on startup",
-  "text.autoconfig.modernminecraftmodtemplate.option.exampleMessage": "Example command message"
+  "text.autoconfig.modernminecraftmodtemplate.option.logConfigOnStartup": "Log Config on Startup",
+  "text.autoconfig.modernminecraftmodtemplate.option.exampleMessage": "Example Command Message"
 }

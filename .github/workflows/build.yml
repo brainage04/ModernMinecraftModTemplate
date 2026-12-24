@@ -12,11 +12,6 @@ on:
         required: false
         type: boolean
         default: true
-      record_client_gametests:
-        description: Record client GameTests
-        required: false
-        type: boolean
-        default: false
 
 permissions:
   actions: read
@@ -36,12 +31,10 @@ jobs:
 
   client-gametests:
     needs: config
-    if: ${{ needs.config.outputs.run_gametests == 'true' && vars.RUN_CLIENT_GAMETESTS != 'false' && (github.event_name != 'workflow_dispatch' || inputs.run_client_gametests || inputs.record_client_gametests) }}
+    if: ${{ needs.config.outputs.run_gametests == 'true' && vars.RUN_CLIENT_GAMETESTS != 'false' && (github.event_name != 'workflow_dispatch' || inputs.run_client_gametests) }}
     uses: brainage04/MinecraftModConventions/.github/workflows/reusable-client-gametests.yml@v3.12.0
     with:
       settings: ${{ needs.config.outputs.settings }}
-      run_client_gametests: ${{ github.event_name != 'workflow_dispatch' || inputs.run_client_gametests }}
-      record_client_gametests: ${{ github.event_name == 'workflow_dispatch' && inputs.record_client_gametests }}
 
   production-gametests:
     needs: config

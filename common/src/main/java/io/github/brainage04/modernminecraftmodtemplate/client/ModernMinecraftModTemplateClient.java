@@ -14,7 +14,7 @@ public final class ModernMinecraftModTemplateClient {
         initialized = true;
 
         ModernMinecraftModTemplate.LOGGER.info(
-                "{} client initialised.", ModernMinecraftModTemplate.MOD_NAME);
+                "{} client initialized.", ModernMinecraftModTemplate.MOD_NAME);
     }
 
     public static boolean isInitialized() {

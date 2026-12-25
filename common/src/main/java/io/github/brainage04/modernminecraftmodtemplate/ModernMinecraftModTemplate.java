@@ -14,7 +14,7 @@ public final class ModernMinecraftModTemplate {
     private ModernMinecraftModTemplate() {}
 
     public static void initialize(final IModernMinecraftModTemplatePlatform platform) {
-        LOGGER.info("{} initialising on {}...", MOD_NAME, platform.loaderName());
+        LOGGER.info("{} initializing on {}...", MOD_NAME, platform.loaderName());
 
         ModConfig.init();
         platform.registerCommands(ModCommands::register);
@@ -23,6 +23,6 @@ public final class ModernMinecraftModTemplate {
             LOGGER.info("Loaded config: exampleMessage='{}'", ModConfig.get().exampleMessage);
         }
 
-        LOGGER.info("{} initialised.", MOD_NAME);
+        LOGGER.info("{} initialized.", MOD_NAME);
     }
 }

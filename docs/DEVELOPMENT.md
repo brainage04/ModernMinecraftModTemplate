@@ -22,7 +22,7 @@ The easiest way to use this is:
 3. Run the `Initialize Template Repo` workflow.
 4. Choose `both`, `server`, or `client` for the mod side.
 
-On a Linux system you can also clone this repo and initialise it locally with the `init.sh` script:
+On a Linux system you can also clone this repo and initialize it locally with the `init.sh` script:
 Local initialization requires `jq`. Metadata changes are applied as validated JSON transformations rather than text substitutions.
 The script ends with `./gradlew fixStyle`, because the renamed classes change where google-java-format wraps lines and `./gradlew build` fails on unformatted code, so a JDK of the `java_version` must be on the path. If that run fails the script warns and you run it yourself before the first build. `INIT_FORMAT=false ./init.sh ...` skips it.
 
@@ -47,7 +47,7 @@ The workflow uses GitHub's generated `GITHUB_TOKEN`, which can push normal repo 
 This means repos initialized through Actions keep the one-shot `init` workflow file, but `init.sh` is deleted and the workflow should not be run again.
 If you run `init.sh` locally and push with your own Git credentials, the script also removes the one-shot `init` workflow. The shared client-GameTest workflow remains in every generated repo and skips execution when `mod_side=server`.
 
-For local development after initialisation:
+For local development after initialization:
   - Use the Java version configured by `java_version` in `gradle.properties` (`25` by default) or newer for Gradle and Minecraft
   - `./gradlew build` builds and tests both loaders and collects the Fabric JAR (`<archives_base_name>-<version>.jar`) and the NeoForge JAR (`<archives_base_name>-neoforge-<version>.jar`) in `build/libs`. Players install exactly one of them, matching their loader, plus [Cloth Config](https://modrinth.com/mod/cloth-config) (and Fabric API on Fabric)
   - The example config (`ModConfig` in `common`) uses Cloth Config's AutoConfig: it is saved to `config/<mod_id>.json` and the example commands read their message from it. It generates a config screen, opened from Mod Menu on Fabric (Mod Menu is included as a development dependency) and from the mod list on NeoForge
@@ -64,4 +64,4 @@ The template includes a minimal server GameTest in `common/src/gametest/java` th
 The production runs don't use the development classpath: other mods the packaged mod needs go in `productionRuntimeMods` (Cloth Config in `fabric/build.gradle` and `neoforge/build.gradle`).
 
 The template also includes a minimal Fabric client GameTest that boots the client, connects to an in-process dedicated server through MinecraftModConventions's defensive client-join helper, starts the recording handshake, and checks that the client initializer ran in an in-world context.
-When you initialise with `--side=client`, the generated repo keeps this client GameTest path and removes the dedicated-server GameTest path.
+When you initialize with `--side=client`, the generated repo keeps this client GameTest path and removes the dedicated-server GameTest path.

@@ -9,7 +9,8 @@
 	],
 	"contact": {
 		"homepage": "https://github.com/brainage04/ModernMinecraftModTemplate",
-		"sources": "https://github.com/brainage04/ModernMinecraftModTemplate"
+		"sources": "https://github.com/brainage04/ModernMinecraftModTemplate",
+		"issues": "https://github.com/brainage04/ModernMinecraftModTemplate/issues"
 	},
 	"license": "MIT",
 	"icon": "assets/modernminecraftmodtemplate/icon.png",

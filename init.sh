@@ -214,6 +214,7 @@ fi
 		{schemaVersion: .schemaVersion} + del(.schemaVersion)
 		| .contact.homepage = $repository_url
 		| .contact.sources = $repository_url
+		| .contact.issues = ($repository_url + "/issues")
 		| .icon = ("assets/" + $mod_id + "/icon.png")
 		| .environment = "*"
 		| .entrypoints = {

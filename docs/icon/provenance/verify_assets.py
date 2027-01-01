@@ -12,7 +12,7 @@ from render_down_left import wait_for_shared_cpu_cap
 resources = wait_for_shared_cpu_cap()
 jars = {
     'legacy': ROOT.parent / 'minecraft-1.8.9-client.jar',
-    'modern': Path('/home/thomas/.gradle/caches/fabric-loom/26.2/minecraft-merged.jar'),
+    'modern': Path('<gradle-home>/caches/fabric-loom/26.2/minecraft-merged.jar'),
 }
 results = []
 for era in ['legacy', 'modern']:

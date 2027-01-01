@@ -13,7 +13,7 @@
     {
       "image": "modern-hub-down-left-1.png",
       "packed_scene": "modern-hub-down-left-1.blend",
-      "source_jar": "/home/thomas/.gradle/caches/fabric-loom/26.2/minecraft-merged.jar",
+      "source_jar": "<gradle-home>/caches/fabric-loom/26.2/minecraft-merged.jar",
       "textures": [
         {
           "image": "blast_furnace_front.png",

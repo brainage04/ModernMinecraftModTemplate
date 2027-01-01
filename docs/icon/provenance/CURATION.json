@@ -1,7 +1,7 @@
 {
   "mod": "ModernMinecraftModTemplate",
   "source_folder": "round3/blender-q",
-  "source_folder_absolute": "/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/blender-q",
+  "source_folder_absolute": "<local-icon-variants>/round3/blender-q",
   "icon_source": "blender-q/modern-hub-down-left-1.png",
   "icon_sha256_source": "f3ddad597d272a10a88dacced52498227fb6e3c791ac201da8d54fc166d499e7",
   "icon_sha256_copy": "f3ddad597d272a10a88dacced52498227fb6e3c791ac201da8d54fc166d499e7",

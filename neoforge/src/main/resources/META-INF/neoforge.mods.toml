@@ -21,7 +21,7 @@ config="modernminecraftmodtemplate.client.mixins.json"
 [[dependencies.modernminecraftmodtemplate]]
 modId="neoforge"
 type="required"
-versionRange="[26.3.0.99,)"
+versionRange="[26.4.0.0-beta,)"
 ordering="NONE"
 side="BOTH"
 

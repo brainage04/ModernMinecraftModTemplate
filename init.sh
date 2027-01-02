@@ -191,6 +191,7 @@ fi
     "$base/common/src"
     "$base/fabric/src"
     "$base/neoforge/src"
+    "$base/forge/src"
   )
 
   common_java="$base/common/src/main/java/$package_dir"
@@ -200,6 +201,8 @@ fi
   fabric_test_java="$base/fabric/src/test/java/$package_dir"
   neoforge_java="$base/neoforge/src/main/java/$package_dir"
   neoforge_mods_toml="$base/neoforge/src/main/resources/META-INF/neoforge.mods.toml"
+  forge_java="$base/forge/src/main/java/$package_dir"
+  forge_mods_toml="$base/forge/src/main/resources/META-INF/mods.toml"
   fabric_mod_json="$base/fabric/src/main/resources/fabric.mod.json"
   fabric_gametest_mod_json="$base/fabric/src/gametest/resources/fabric.mod.json"
 
@@ -299,7 +302,7 @@ fi
       rm -f \
         "$common_resources/${mod_id}.client.mixins.json" \
         "$fabric_gametest_java/${mod_name}ClientGameTest.java"
-      rm -rf "$common_java/client" "$common_java/mixin/client" "$neoforge_java/neoforge/client" "$common_resources/assets/$mod_id/lang" "$base/fabric/src/client"
+      rm -rf "$common_java/client" "$common_java/mixin/client" "$neoforge_java/neoforge/client" "$forge_java/forge/client" "$common_resources/assets/$mod_id/lang" "$base/fabric/src/client"
       perl -0pi -e 's/\n\[\[mixins\]\]\nconfig="[^"]*\.client\.mixins\.json"\n//' "$neoforge_mods_toml"
 
       # Mod Menu (with its repository) only serves a client entrypoint.
@@ -344,6 +347,8 @@ EOF
         "$common_resources/${mod_id}.mixins.json" \
         "$neoforge_java/neoforge/${mod_name}NeoForge.java" \
         "$neoforge_java/neoforge/client/${mod_name}NeoForgeClient.java" \
+        "$forge_java/forge/${mod_name}Forge.java" \
+        "$forge_java/forge/client/${mod_name}ForgeClient.java" \
         "$fabric_java/fabric/${mod_name}Fabric.java" \
         "$common_java/client/${mod_name}Client.java" \
         "$common_java/client/platform/I${mod_name}ClientPlatform.java"
@@ -390,13 +395,12 @@ EOF
 package $package_name.platform;
 
 import com.mojang.brigadier.CommandDispatcher;
-import net.minecraft.commands.SharedSuggestionProvider;
 
 /**
  * The loader services common code needs, implemented once by each loader module's entrypoint.
  *
  * <p>Keep this contract small: add a method only when common code needs something that only the
- * loader can provide (an event, a registry hook, a path), and implement it in both loader modules.
+ * loader can provide (an event, a registry hook, a path), and implement it in each loader module.
  */
 public interface I${mod_name}Platform {
     /** The loader's display name, for logs. */
@@ -411,7 +415,7 @@ public interface I${mod_name}Platform {
      */
     @FunctionalInterface
     interface IClientCommandRegistration {
-        <S extends SharedSuggestionProvider> void register(CommandDispatcher<S> dispatcher);
+        <S> void register(CommandDispatcher<S> dispatcher);
     }
 }
 EOF
@@ -514,7 +518,72 @@ public final class ${mod_name}NeoForge implements I${mod_name}Platform {
     }
 }
 EOF
+      cat >"$forge_java/forge/${mod_name}Forge.java" <<EOF
+package $package_name.forge;
+
+import $package_name.${mod_name};
+import net.minecraftforge.fml.common.Mod;
+
+@Mod(${mod_name}.MOD_ID)
+public final class ${mod_name}Forge {
+    public ${mod_name}Forge() {}
+}
+EOF
+      mkdir -p "$forge_java/forge/client"
+      cat >"$forge_java/forge/client/${mod_name}ForgeClient.java" <<EOF
+package $package_name.forge.client;
+
+import $package_name.${mod_name};
+import $package_name.config.ModConfig;
+import $package_name.platform.I${mod_name}Platform;
+import me.shedaniel.autoconfig.AutoConfigClient;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.ConfigScreenHandler;
+import net.minecraftforge.client.event.RegisterClientCommandsEvent;
+import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
+import net.minecraftforge.fml.ModList;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+
+@Mod.EventBusSubscriber(
+        modid = ${mod_name}.MOD_ID,
+        bus = Mod.EventBusSubscriber.Bus.MOD,
+        value = Dist.CLIENT)
+public final class ${mod_name}ForgeClient implements I${mod_name}Platform {
+    private ${mod_name}ForgeClient() {}
+
+    @SubscribeEvent
+    public static void onClientSetup(final FMLClientSetupEvent event) {
+        final ${mod_name}ForgeClient platform = new ${mod_name}ForgeClient();
+        ${mod_name}.initialize(platform);
+        ModList.getModContainerById(${mod_name}.MOD_ID)
+                .ifPresent(
+                        container ->
+                                container.registerExtensionPoint(
+                                        ConfigScreenHandler.ConfigScreenFactory.class,
+                                        () ->
+                                                new ConfigScreenHandler.ConfigScreenFactory(
+                                                        (minecraft, parent) ->
+                                                                AutoConfigClient.getConfigScreen(
+                                                                                ModConfig.class,
+                                                                                parent)
+                                                                        .get())));
+    }
+
+    @Override
+    public String loaderName() {
+        return "Forge";
+    }
+
+    @Override
+    public void registerClientCommands(final IClientCommandRegistration registration) {
+        RegisterClientCommandsEvent.BUS.addListener(
+                event -> registration.register(event.getDispatcher()));
+    }
+}
+EOF
       perl -0pi -e 's/\n\[\[mixins\]\]\nconfig="[^"]*(?<!\.client)\.mixins\.json"\n//; s/side="BOTH"/side="CLIENT"/g' "$neoforge_mods_toml"
+      perl -0pi -e 's/side="BOTH"/side="CLIENT"/g' "$forge_mods_toml"
       cat >>"$base/build.gradle" <<'EOF'
 
 multiLoaderModConventions {

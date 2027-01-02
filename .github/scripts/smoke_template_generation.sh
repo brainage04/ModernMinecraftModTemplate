@@ -143,6 +143,7 @@ smoke_side() {
   local fabric_mod_json="fabric/src/main/resources/fabric.mod.json"
   local fabric_gametest_mod_json="fabric/src/gametest/resources/fabric.mod.json"
   local neoforge_mods_toml="neoforge/src/main/resources/META-INF/neoforge.mods.toml"
+  local forge_mods_toml="forge/src/main/resources/META-INF/mods.toml"
 
   echo "Testing init.sh --side=${side}"
   copy_template "$target"
@@ -177,6 +178,8 @@ smoke_side() {
     assert_path_exists "fabric/src/main/java/${package_dir}/fabric/${main_class}Fabric.java"
     assert_path_exists "neoforge/src/main/java/${package_dir}/neoforge/${main_class}NeoForge.java"
     assert_path_exists "neoforge/src/main/resources/META-INF/accesstransformer.cfg"
+    assert_path_exists "forge/src/main/java/${package_dir}/forge/${main_class}Forge.java"
+    assert_path_exists "forge/src/main/resources/META-INF/accesstransformer.cfg"
     assert_no_match 'smoke_template_generation' .github/workflows/build.yml
     assert_no_match 'scripts=\(\.github/scripts/\*\.sh\)|shellcheck "\$\{scripts\[@\]\}"|init\.sh' .github/workflows/build.yml
     assert_match "^project_slug=${mod_id}\$" gradle.properties
@@ -199,6 +202,11 @@ smoke_side() {
     assert_match "^\\[\\[dependencies\\.${mod_id}\\]\\]\$" "$neoforge_mods_toml"
     assert_match "^displayURL=\"https://github\\.com/brainage04/ModernMinecraftModTemplate-${side}_42\"\$" "$neoforge_mods_toml"
     assert_match "${mod_id}\\.accesswidener" neoforge/src/main/resources/META-INF/accesstransformer.cfg
+    assert_match "^modId=\"${mod_id}\"\$" "$forge_mods_toml"
+    assert_match "^displayName=\"${main_class}\"\$" "$forge_mods_toml"
+    assert_match "^\\[\\[dependencies\\.${mod_id}\\]\\]\$" "$forge_mods_toml"
+    assert_match "^displayURL=\"https://github\\.com/brainage04/ModernMinecraftModTemplate-${side}_42\"\$" "$forge_mods_toml"
+    assert_match "${mod_id}\\.accesswidener" forge/src/main/resources/META-INF/accesstransformer.cfg
 
     if [ "$side" = "server" ]; then
       assert_path_missing "fabric/src/client"
@@ -207,6 +215,7 @@ smoke_side() {
       assert_path_missing "${common_resources}/${mod_id}.client.mixins.json"
       assert_path_missing "${common_resources}/assets/${mod_id}/lang"
       assert_path_missing "neoforge/src/main/java/${package_dir}/neoforge/client"
+      assert_path_missing "forge/src/main/java/${package_dir}/forge/client"
       assert_path_missing "fabric/src/gametest/java/${package_dir}/${main_class}ClientGameTest.java"
       assert_path_exists "${common_java}/command/ExampleCommand.java"
       assert_path_exists "${common_java}/mixin/ExampleMixin.java"
@@ -239,6 +248,7 @@ smoke_side() {
       assert_path_exists "${common_resources}/assets/${mod_id}/lang/en_us.json"
       assert_path_exists "fabric/src/client/java/${package_dir}/fabric/${main_class}FabricClient.java"
       assert_path_exists "neoforge/src/main/java/${package_dir}/neoforge/client/${main_class}NeoForgeClient.java"
+      assert_path_exists "forge/src/main/java/${package_dir}/forge/client/${main_class}ForgeClient.java"
       assert_path_exists "common/src/gametest/java/${package_dir}/${main_class}GameTests.java"
       assert_path_exists "fabric/src/gametest/java/${package_dir}/${main_class}ClientGameTest.java"
       assert_path_missing "neoforge/src/gametest"
@@ -264,6 +274,7 @@ smoke_side() {
       assert_path_exists "${common_java}/mixin/ExampleMixin.java"
       assert_path_missing "${common_java}/mixin/client"
       assert_path_missing "neoforge/src/main/java/${package_dir}/neoforge/client"
+      assert_path_exists "forge/src/main/java/${package_dir}/forge/client/${main_class}ForgeClient.java"
       assert_path_exists "fabric/src/gametest/java/${package_dir}/${main_class}GameTest.java"
       assert_path_missing "fabric/src/gametest/java/${package_dir}/${main_class}ClientGameTest.java"
       assert_path_missing "fabric/src/test/java/${package_dir}/command/ExampleCommandTest.java"
@@ -275,8 +286,9 @@ smoke_side() {
       assert_match 'IConfigScreenFactory' "neoforge/src/main/java/${package_dir}/neoforge/${main_class}NeoForge.java"
       assert_match 'dist = Dist\.CLIENT' "neoforge/src/main/java/${package_dir}/neoforge/${main_class}NeoForge.java"
       assert_no_match 'side="BOTH"' "$neoforge_mods_toml"
+      assert_no_match 'side="BOTH"' "$forge_mods_toml"
       assert_no_match "config=\"${mod_id}\\.mixins\\.json\"" "$neoforge_mods_toml"
-      assert_no_match "ExampleClientCommand|ClientModCommands|ExampleClientMixin|${main_class}Client|registerCommands" common fabric neoforge build.gradle README.md docs/DEVELOPMENT.md
+      assert_no_match "ExampleClientCommand|ClientModCommands|ExampleClientMixin|${main_class}Client|registerCommands" common fabric neoforge forge build.gradle README.md docs/DEVELOPMENT.md
       assert_json_compact "$fabric_mod_json" '.entrypoints' "{\"client\":[\"${package_name}.fabric.${main_class}Fabric\"],\"modmenu\":[\"${package_name}.fabric.ModMenuIntegration\"]}"
       assert_json_compact "$fabric_mod_json" '.mixins' "[\"${mod_id}.client.mixins.json\"]"
       assert_json_compact "$fabric_gametest_mod_json" '.entrypoints' "{\"fabric-client-gametest\":[\"${package_name}.${main_class}GameTest\"]}"
@@ -286,14 +298,15 @@ smoke_side() {
 
     grep -qx "maven_group=${package_name}" gradle.properties
     grep -qx "mod_side=${side}" gradle.properties
-    assert_no_match 'net\.fabricmc|net\.neoforged|dev\.architectury' common
-    assert_no_match '(?i)fzzy|kotlin|devauth' README.md docs/DEVELOPMENT.md build.gradle gradle.properties common fabric neoforge .modrinth
+    assert_no_match 'net\.fabricmc|net\.neoforged|net\.minecraftforge|dev\.architectury' common
+    assert_no_match '(?i)fzzy|kotlin|devauth' README.md docs/DEVELOPMENT.md build.gradle gradle.properties common fabric neoforge forge .modrinth
     assert_match 'cloth_config' "$neoforge_mods_toml"
-    assert_no_match 'ExampleConfig' README.md docs/DEVELOPMENT.md build.gradle gradle.properties LICENSE common fabric neoforge
-    assert_no_match 'com\.example|io\.github\.brainage04\.modernminecraftmodtemplate([^_a-z0-9]|$)|io/github/brainage04/modernminecraftmodtemplate([^_a-z0-9]|$)|modernminecraftmodtemplate\.(accesswidener|mixins\.json)|assets/modernminecraftmodtemplate/icon\.png|ModernMinecraftModTemplate([^A-Z0-9-]|$)' README.md docs/DEVELOPMENT.md build.gradle gradle.properties LICENSE common fabric neoforge
-    assert_no_match '__INIT_[A-Z_]+__' README.md docs/DEVELOPMENT.md build.gradle gradle.properties common fabric neoforge
-    assert_no_match 'package [^;]*-' common fabric neoforge
-    assert_no_match '(?i)initialis' README.md docs/DEVELOPMENT.md common fabric neoforge
+    assert_match 'cloth_config' "$forge_mods_toml"
+    assert_no_match 'ExampleConfig' README.md docs/DEVELOPMENT.md build.gradle gradle.properties LICENSE common fabric neoforge forge
+    assert_no_match 'com\.example|io\.github\.brainage04\.modernminecraftmodtemplate([^_a-z0-9]|$)|io/github/brainage04/modernminecraftmodtemplate([^_a-z0-9]|$)|modernminecraftmodtemplate\.(accesswidener|mixins\.json)|assets/modernminecraftmodtemplate/icon\.png|ModernMinecraftModTemplate([^A-Z0-9-]|$)' README.md docs/DEVELOPMENT.md build.gradle gradle.properties LICENSE common fabric neoforge forge
+    assert_no_match '__INIT_[A-Z_]+__' README.md docs/DEVELOPMENT.md build.gradle gradle.properties common fabric neoforge forge
+    assert_no_match 'package [^;]*-' common fabric neoforge forge
+    assert_no_match '(?i)initialis' README.md docs/DEVELOPMENT.md common fabric neoforge forge
     # Single-loader tasks are :fabric:<task> / :neoforge:<task>; the root only aggregates both loaders.
     assert_no_match 'runFabricClient|runNeoForgeClient|runNeoForgeGameTests|runAllProductionGameTests|gameTestServer|(^|[^:])(runClientGameTest|recordClientGameTest)' README.md docs/DEVELOPMENT.md
 

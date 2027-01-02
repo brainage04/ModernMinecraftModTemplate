@@ -21,6 +21,18 @@ sanitize_mod_id() {
     value="mod_${value}"
   fi
 
+  # Package segments cannot be Java keywords or literals.
+  case "$value" in
+    abstract | assert | boolean | break | byte | case | catch | char | class | const | \
+      continue | default | do | double | else | enum | extends | final | finally | float | \
+      for | goto | if | implements | import | instanceof | int | interface | long | native | \
+      new | package | private | protected | public | return | short | static | strictfp | \
+      super | switch | synchronized | this | throw | throws | transient | try | void | \
+      volatile | while | true | false | null)
+      value="mod_${value}"
+      ;;
+  esac
+
   printf '%s\n' "$value"
 }
 
@@ -110,6 +122,11 @@ esac
 
 if ! command -v jq >/dev/null 2>&1; then
   echo "Missing required command: jq" >&2
+  exit 1
+fi
+
+if [ "$side" != "both" ] && ! command -v perl >/dev/null 2>&1; then
+  echo "Missing required command: perl" >&2
   exit 1
 fi
 
@@ -205,7 +222,9 @@ fi
             -e "s/modernminecraftmodtemplate/$mod_id_replacement/g" \
             -e "s/ModernMinecraftModTemplate/$mod_name_replacement/g"
       )
-      mv "$path" "$(dirname "$path")/$renamed"
+      if [ "$renamed" != "$name" ]; then
+        mv "$path" "$(dirname "$path")/$renamed"
+      fi
     done
 
   # jq variables in this filter are populated by --arg, not expanded by the shell.
@@ -297,7 +316,7 @@ EOF
       perl -0pi -e 's/ \(`src\/main`, plus `src\/client` for client-only code\)/ (`src\/main`)/' "$base/docs/DEVELOPMENT.md"
       perl -0pi -e "s/: \`I${mod_name}Platform\` for both sides, and \`I${mod_name}ClientPlatform\` for the client \\(in \`[^\`]*\`\\)\\./: \`I${mod_name}Platform\`./" "$base/docs/DEVELOPMENT.md"
       perl -0pi -e 's/\nCode that uses Minecraft.s client classes.*?`checkSideImports`\.\n//s' "$base/docs/DEVELOPMENT.md"
-      perl -0pi -e 's/\. It generates a config screen, opened from Mod Menu on Fabric[^\n]*//' "$base/docs/DEVELOPMENT.md"
+      perl -0pi -e 's/\. It generates a config screen, opened from Mod Menu on Fabric[^\n]*/./' "$base/docs/DEVELOPMENT.md"
       perl -0pi -e 's/a server command example \(`ExampleCommand`\) and a client command example \(`ExampleClientCommand`\) in `common`/a server command example (`ExampleCommand`) in `common`/' "$base/docs/DEVELOPMENT.md"
       sed -i -e '/^The template also includes a minimal Fabric client GameTest/d' -e "/^When you initialize with \`--side=client\`/d" "$base/docs/DEVELOPMENT.md"
       sed -i -e 's/example commands, a Cloth Config config screen, mixins/example commands, mixins/' -e '/^- \[Mod Menu\]/d' "$base/README.md"
@@ -509,7 +528,10 @@ EOF
       perl -0pi -e 's/\nCode that uses Minecraft.s client classes.*?`checkSideImports`\.\n//s' "$base/docs/DEVELOPMENT.md"
       sed -i '/GameTest bodies shared by both loaders live in/d' "$base/docs/DEVELOPMENT.md"
       perl -0pi -e 's/a server command example \(`ExampleCommand`\) and a client command example \(`ExampleClientCommand`\) in `common`/a client command example (`ExampleCommand`) in `common`/' "$base/docs/DEVELOPMENT.md"
-      sed -i '/Plain unit tests for your own code, such as command registration/d' "$base/docs/DEVELOPMENT.md"
+      sed -i \
+        -e '/Plain unit tests for your own code, such as command registration/d' \
+        -e 's/that show two useful patterns:/that show a useful pattern:/' \
+        "$base/docs/DEVELOPMENT.md"
       sed -i -e '/^The template includes a minimal server GameTest/d' -e "/^When you initialize with \`--side=client\`/d" "$base/docs/DEVELOPMENT.md"
       ;;
   esac

@@ -1,10 +1,10 @@
 # ModernMinecraftModTemplate
 
-ModernMinecraftModTemplate is a Fabric and NeoForge example mod for Minecraft 26.3 that new mods are generated from, building a Fabric JAR and a NeoForge JAR from one codebase.
+ModernMinecraftModTemplate is a Fabric, NeoForge, and Forge example mod for Minecraft 26.4.1 that new mods are generated from, building a Fabric JAR, a NeoForge JAR, and a Forge JAR from one codebase.
 
 ## Features
 
-- **Three modules**: `common` for mod logic, `fabric` and `neoforge` for thin loader entrypoints
+- **Four modules**: `common` for mod logic, `fabric`, `neoforge`, and `forge` for thin loader entrypoints
 - **Example mod**: example commands, a Cloth Config config screen, mixins and an access widener
 - **GameTests**: example server and client GameTests for the sides the mod has
 - **One-shot setup**: a GitHub Actions workflow or `init.sh` renames everything to your mod and chooses `both`, `server` or `client`
@@ -12,10 +12,10 @@ ModernMinecraftModTemplate is a Fabric and NeoForge example mod for Minecraft 26
 
 ## Requirements
 
-- Minecraft 26.3
+- Minecraft 26.4.1
 - Java 25+
-- Fabric Loader 0.19.5+ w/ [Fabric API](https://modrinth.com/mod/fabric-api) or NeoForge 26.3.0.99+
-- [Cloth Config](https://modrinth.com/mod/cloth-config) 26.3.159+
+- Fabric Loader 0.20.0+ w/ [Fabric API](https://modrinth.com/mod/fabric-api), NeoForge 26.4.1.0-beta+, or Forge 68.0.0+
+- [Cloth Config](https://modrinth.com/mod/cloth-config) 26.4.173+
 - [Mod Menu](https://modrinth.com/mod/modmenu) (recommended: config button in the mods list)
 
 ## Credits

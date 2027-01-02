@@ -1,0 +1,8 @@
+repositories {
+	maven { url = "https://maven.shedaniel.me/" }
+}
+
+dependencies {
+	// Cloth Config
+	implementation "me.shedaniel.cloth:cloth-config-forge:${rootProject.cloth_config_version}"
+}

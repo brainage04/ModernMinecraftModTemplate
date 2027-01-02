@@ -2,16 +2,17 @@
 
 This page covers only what differs from [Building and GameTests](https://github.com/brainage04/MinecraftModConventions/blob/main/docs/GRADLE_RUN_TASKS.md).
 
-The project is split into three Gradle modules:
-  - `common` holds all mod logic: commands, config, mixins, the access widener, assets and data. It compiles against vanilla Minecraft and never imports `net.fabricmc.*` or `net.neoforged.*`
+The project is split into four Gradle modules:
+  - `common` holds all mod logic: commands, config, mixins, the access widener, assets and data. It compiles against vanilla Minecraft and never imports `net.fabricmc.*`, `net.neoforged.*`, or `net.minecraftforge.*`
   - `fabric` holds the Fabric entrypoints (`src/main`, plus `src/client` for client-only code), `fabric.mod.json`, the Fabric GameTests and the unit tests
   - `neoforge` holds the NeoForge `@Mod` entrypoints, `META-INF/neoforge.mods.toml`, `META-INF/accesstransformer.cfg` (mirror every access widener entry there)
+  - `forge` holds the Forge `@Mod` entrypoint (plus `forge/client` for client-only code), `META-INF/mods.toml`, `META-INF/accesstransformer.cfg` (mirror every access widener entry there)
 
 Common code reaches loader services through the small contract in `common/src/main/java/io/github/brainage04/modernminecraftmodtemplate/platform`: `IModernMinecraftModTemplatePlatform` for both sides, and `IModernMinecraftModTemplateClientPlatform` for the client (in `common/src/main/java/io/github/brainage04/modernminecraftmodtemplate/client/platform`).
 Each loader's entrypoint implements it by wiring the loader's own events, so the loader modules stay thin adapters.
 GameTest bodies shared by both loaders live in `common/src/gametest/java`.
 
-Code that uses Minecraft's client classes (`net.minecraft.client.*`) lives in `client` packages: `client` in `common` (the client entrypoint, its commands and the client platform contract), `mixin/client` in `common` (listed under `"client"` in `modernminecraftmodtemplate.client.mixins.json`) and `neoforge/client` in `neoforge` (the NeoForge client entrypoint, because `neoforge/src/main` is not split by side).
+Code that uses Minecraft's client classes (`net.minecraft.client.*`) lives in `client` packages: `client` in `common` (the client entrypoint, its commands and the client platform contract), `mixin/client` in `common` (listed under `"client"` in `modernminecraftmodtemplate.client.mixins.json`), `neoforge/client` in `neoforge`, and `forge/client` in `forge` (because `neoforge/src/main` and `forge/src/main` are not split by side).
 A dedicated server has no client classes, so shared and server initialization must not reference them. A `client` package marks code for the check and does not itself keep a server from loading it.
 MinecraftModConventions enforces this: `./gradlew check` and `./gradlew build` run `checkSideImports`.
 
@@ -49,8 +50,8 @@ If you run `init.sh` locally and push with your own Git credentials, the script 
 
 For local development after initialization:
   - Use the Java version configured by `java_version` in `gradle.properties` (`25` by default) or newer for Gradle and Minecraft
-  - `./gradlew build` builds and tests both loaders and collects the Fabric JAR (`<archives_base_name>-<version>.jar`) and the NeoForge JAR (`<archives_base_name>-neoforge-<version>.jar`) in `build/libs`. Players install exactly one of them, matching their loader, plus [Cloth Config](https://modrinth.com/mod/cloth-config) (and Fabric API on Fabric)
-  - The example config (`ModConfig` in `common`) uses Cloth Config's AutoConfig: it is saved to `config/<mod_id>.json` and the example commands read their message from it. It generates a config screen, opened from Mod Menu on Fabric (Mod Menu is included as a development dependency) and from the mod list on NeoForge
+  - `./gradlew build` builds and tests all loaders and collects the Fabric JAR (`<archives_base_name>-<version>.jar`), the NeoForge JAR (`<archives_base_name>-neoforge-<version>.jar`), and the Forge JAR (`<archives_base_name>-forge-<version>.jar`) in `build/libs`. Players install exactly one of them, matching their loader, plus [Cloth Config](https://modrinth.com/mod/cloth-config) (and Fabric API on Fabric)
+  - The example config (`ModConfig` in `common`) uses Cloth Config's AutoConfig: it is saved to `config/<mod_id>.json` and the example commands read their message from it. It generates a config screen, opened from Mod Menu on Fabric (Mod Menu is included as a development dependency) and from the mod list on NeoForge and Forge
   - The template includes a server command example (`ExampleCommand`) and a client command example (`ExampleClientCommand`) in `common`, registered on each loader through the platform contract
   - `./gradlew build` also fails on unformatted code (Spotless with google-java-format), on Checkstyle findings and on deprecation, unchecked and rawtypes warnings, the conventions' strict quality policy. `./gradlew fixStyle` fixes the sources
 

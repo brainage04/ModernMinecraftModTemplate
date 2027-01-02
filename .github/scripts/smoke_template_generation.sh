@@ -68,10 +68,18 @@ assert_path_missing() {
 
 assert_no_match() {
   local pattern="$1"
+  local status=0
   shift
 
-  if rg -n "$pattern" "$@" >/tmp/template-smoke-rg.out; then
-    cat /tmp/template-smoke-rg.out >&2
+  rg -n "$pattern" "$@" >"$rg_out" || status=$?
+  if [ "$status" -eq 0 ]; then
+    cat "$rg_out" >&2
+    echo "Unexpected pattern matched: $pattern" >&2
+    exit 1
+  fi
+  if [ "$status" -gt 1 ]; then
+    cat "$rg_out" >&2
+    echo "ripgrep failed while checking pattern: $pattern" >&2
     exit 1
   fi
 }
@@ -80,9 +88,9 @@ assert_match() {
   local pattern="$1"
   shift
 
-  if ! rg -n "$pattern" "$@" >/tmp/template-smoke-rg.out; then
+  if ! rg -n "$pattern" "$@" >"$rg_out"; then
     echo "Expected pattern to match: $pattern" >&2
-    cat /tmp/template-smoke-rg.out >&2
+    cat "$rg_out" >&2
     exit 1
   fi
 }
@@ -138,7 +146,12 @@ smoke_side() {
 
   echo "Testing init.sh --side=${side}"
   copy_template "$target"
-  prepare_conventions_dependency "$(dirname "$target")"
+  init_format=true
+  if [ "${TEMPLATE_SMOKE_SKIP_BUILD:-false}" = "true" ]; then
+    init_format=false
+  else
+    prepare_conventions_dependency "$(dirname "$target")"
+  fi
 
   (
     cd "$target"
@@ -148,15 +161,11 @@ smoke_side() {
       compact_json_in_place "$fabric_gametest_mod_json"
     fi
 
-    init_format=true
-    if [ "${TEMPLATE_SMOKE_SKIP_BUILD:-false}" = "true" ]; then
-      init_format=false
-    fi
     INIT_FORMAT="$init_format" ./init.sh --side="$side" "ModernMinecraftModTemplate-${side}_42"
 
     assert_path_missing "init.sh"
     assert_path_missing ".github/workflows/init.yml"
-    assert_path_missing ".github/scripts/smoke_template_generation.sh"
+    assert_path_missing ".github/scripts"
     assert_path_missing "src"
     assert_path_exists "${common_java}/config/ModConfig.java"
     assert_path_exists "${common_java}/${main_class}.java"
@@ -215,7 +224,8 @@ smoke_side() {
       assert_json_compact "$fabric_mod_json" '.mixins' "[\"${mod_id}.mixins.json\"]"
       assert_json_compact "$fabric_gametest_mod_json" '.entrypoints' "{\"fabric-gametest\":[\"${package_name}.gametest.FabricServerGameTests\"]}"
       assert_no_match 'Mod Menu|config screen' README.md
-      assert_no_match 'minimal Fabric client GameTest|from it\.$' docs/DEVELOPMENT.md
+      assert_no_match 'It generates a config screen|Mod Menu is included|minimal Fabric client GameTest' docs/DEVELOPMENT.md
+      assert_match 'read their message from it\.$' docs/DEVELOPMENT.md
     elif [ "$side" = "both" ]; then
       assert_path_exists "${common_java}/client/${main_class}Client.java"
       assert_path_exists "${common_java}/client/platform/I${main_class}ClientPlatform.java"
@@ -270,7 +280,8 @@ smoke_side() {
       assert_json_compact "$fabric_mod_json" '.entrypoints' "{\"client\":[\"${package_name}.fabric.${main_class}Fabric\"],\"modmenu\":[\"${package_name}.fabric.ModMenuIntegration\"]}"
       assert_json_compact "$fabric_mod_json" '.mixins' "[\"${mod_id}.client.mixins.json\"]"
       assert_json_compact "$fabric_gametest_mod_json" '.entrypoints' "{\"fabric-client-gametest\":[\"${package_name}.${main_class}GameTest\"]}"
-      assert_no_match 'NeoForge GameTest registration|minimal server GameTest' docs/DEVELOPMENT.md
+      assert_no_match 'NeoForge GameTest registration|minimal server GameTest|GameTest bodies shared by both loaders|two useful patterns|Plain unit tests' docs/DEVELOPMENT.md
+      assert_match 'that show a useful pattern:' docs/DEVELOPMENT.md
     fi
 
     grep -qx "maven_group=${package_name}" gradle.properties
@@ -280,6 +291,7 @@ smoke_side() {
     assert_match 'cloth_config' "$neoforge_mods_toml"
     assert_no_match 'ExampleConfig' README.md docs/DEVELOPMENT.md build.gradle gradle.properties LICENSE common fabric neoforge
     assert_no_match 'com\.example|io\.github\.brainage04\.modernminecraftmodtemplate([^_a-z0-9]|$)|io/github/brainage04/modernminecraftmodtemplate([^_a-z0-9]|$)|modernminecraftmodtemplate\.(accesswidener|mixins\.json)|assets/modernminecraftmodtemplate/icon\.png|ModernMinecraftModTemplate([^A-Z0-9-]|$)' README.md docs/DEVELOPMENT.md build.gradle gradle.properties LICENSE common fabric neoforge
+    assert_no_match '__INIT_[A-Z_]+__' README.md docs/DEVELOPMENT.md build.gradle gradle.properties common fabric neoforge
     assert_no_match 'package [^;]*-' common fabric neoforge
     assert_no_match '(?i)initialis' README.md docs/DEVELOPMENT.md common fabric neoforge
     # Single-loader tasks are :fabric:<task> / :neoforge:<task>; the root only aggregates both loaders.
@@ -318,17 +330,102 @@ smoke_camel_case_name() {
   )
 }
 
+smoke_reserved_mod_id() {
+  local target="$tmp_root/reserved/class"
+  local package_dir="io/github/brainage04/mod_class"
+  local main_class="Class"
+
+  echo "Testing init.sh sanitizes Java keywords in mod ids"
+  copy_template "$target"
+
+  (
+    cd "$target"
+
+    INIT_FORMAT=false ./init.sh --side=both "class"
+
+    assert_path_exists "common/src/main/java/${package_dir}/${main_class}.java"
+    assert_path_exists "fabric/src/main/java/${package_dir}/fabric/${main_class}Fabric.java"
+    assert_path_exists "neoforge/src/main/java/${package_dir}/neoforge/${main_class}NeoForge.java"
+    assert_match "^package io\\.github\\.brainage04\\.mod_class;\$" "common/src/main/java/${package_dir}/${main_class}.java"
+    assert_match '^mod_id=mod_class$' gradle.properties
+    assert_match '^maven_group=io\.github\.brainage04\.mod_class$' gradle.properties
+    assert_match '^archives_base_name=mod_class$' gradle.properties
+    assert_match '^project_slug=mod_class$' gradle.properties
+    assert_match "^rootProject\\.name = 'class'\$" settings.gradle
+    assert_no_match 'io\.github\.brainage04\.class([^_a-z0-9]|$)' README.md docs/DEVELOPMENT.md common fabric neoforge gradle.properties
+    assert_no_match 'ModernMinecraftModTemplate|modernminecraftmodtemplate' README.md docs/DEVELOPMENT.md build.gradle gradle.properties common fabric neoforge
+  )
+}
+
+smoke_name_collision() {
+  local name="$1"
+  local side="$2"
+  local mod_id="$3"
+  local main_class="$4"
+  local package_dir="io/github/brainage04/${mod_id}"
+  local target="$tmp_root/collision/${side}/${mod_id}"
+
+  echo "Testing init.sh handles template-name collision '$name' (--side=${side})"
+  copy_template "$target"
+
+  (
+    cd "$target"
+
+    INIT_FORMAT=false ./init.sh --side="$side" "$name"
+
+    assert_path_exists "common/src/main/java/${package_dir}/${main_class}.java"
+    assert_match "^package io\\.github\\.brainage04\\.${mod_id};\$" "common/src/main/java/${package_dir}/${main_class}.java"
+    assert_path_exists "fabric/src/main/java/${package_dir}/fabric/${main_class}Fabric.java"
+    assert_path_exists "neoforge/src/main/java/${package_dir}/neoforge/${main_class}NeoForge.java"
+    assert_match "^mod_id=${mod_id}\$" gradle.properties
+    assert_match "^maven_group=io\\.github\\.brainage04\\.${mod_id}\$" gradle.properties
+    if [ "$side" != "both" ]; then
+      assert_path_missing "common/src/main/java/${package_dir}/client"
+      assert_path_missing "fabric/src/client"
+    fi
+  )
+}
+
+smoke_preserve_workflows() {
+  local target="$tmp_root/preserve/PreserveWorkflowMod"
+  local package_dir="io/github/brainage04/preserveworkflowmod"
+  local main_class="PreserveWorkflowMod"
+
+  echo "Testing init.sh preserves workflow files when requested"
+  copy_template "$target"
+
+  (
+    cd "$target"
+
+    INIT_FORMAT=false INIT_PRESERVE_WORKFLOWS=true ./init.sh --side=both "PreserveWorkflowMod"
+
+    assert_path_missing "init.sh"
+    assert_path_missing ".github/scripts"
+    assert_path_exists ".github/workflows/init.yml"
+    assert_path_exists ".github/workflows/build.yml"
+    assert_path_exists ".github/workflows/release.yml"
+    assert_path_exists "common/src/main/java/${package_dir}/${main_class}.java"
+  )
+}
+
 require_command rg
 require_command jq
 require_command tar
 
 template_root="$(cd "$(dirname "$0")/../.." && pwd)"
 tmp_root="${TMPDIR:-/tmp}/fabric-template-smoke.$$"
-trap 'rm -rf "$tmp_root" /tmp/template-smoke-rg.out' EXIT
+rg_out="$tmp_root/template-smoke-rg.out"
+mkdir -p "$tmp_root"
+trap 'rm -rf "$tmp_root"' EXIT
 
 smoke_side both
 smoke_side server
 smoke_side client
 smoke_camel_case_name
+smoke_reserved_mod_id
+smoke_name_collision "modern-minecraft-mod-template" both modern_minecraft_mod_template ModernMinecraftModTemplate
+smoke_name_collision "ModernMinecraftModTemplate" client modernminecraftmodtemplate ModernMinecraftModTemplate
+smoke_name_collision "modernminecraftmodtemplate" server modernminecraftmodtemplate Modernminecraftmodtemplate
+smoke_preserve_workflows
 
 echo "Template generation smoke tests passed."

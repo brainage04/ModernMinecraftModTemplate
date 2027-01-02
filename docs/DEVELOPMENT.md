@@ -23,7 +23,7 @@ The easiest way to use this is:
 4. Choose `both`, `server`, or `client` for the mod side.
 
 On a Linux system you can also clone this repo and initialize it locally with the `init.sh` script:
-Local initialization requires `jq`. Metadata changes are applied as validated JSON transformations rather than text substitutions.
+Local initialization requires `jq` (plus `perl` for `--side=server` or `--side=client`). Metadata changes are applied as validated JSON transformations rather than text substitutions.
 The script ends with `./gradlew fixStyle`, because the renamed classes change where google-java-format wraps lines and `./gradlew build` fails on unformatted code, so a JDK of the `java_version` must be on the path. If that run fails the script warns and you run it yourself before the first build. `INIT_FORMAT=false ./init.sh ...` skips it.
 
 ```shell
